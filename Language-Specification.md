@@ -1,0 +1,1909 @@
+<img src="https://craterdog.com/images/CraterDog.png" width="50%">
+
+## Overview
+Bali Document Notation™ (aka Bali) can be used to capture information about just
+about anything in a consistent, predictable way.  It has constructs that allow
+the capture of structural information as well as procedural information.  It is
+also high-level enough to be useful to both programmers and non-programmers
+alike.
+
+### Contents
+This language specification is organized top-down starting with the definition
+of a document and working through the different component types that are used
+to make up a document.  Each section provides a formal definition of the syntax
+rules for each component type as well as an informal description of the
+component type along with some simple examples.
+ * [Documents](#documents)
+ * [Elements](#elements)
+ * [Strings](#strings)
+ * [Collections](#collections)
+ * [Procedures](#procedures)
+ * [Expressions](#expressions)
+
+### Conventions
+We assume the following to be true:
+ * Carriage returns ("\r") are a waste of space (sorry Microsoft®, but it's
+ true).
+ * Tabs ("\t") are confusing and have nonstandard widths which complicates
+ formatting (sorry Google™, but it's also true).
+
+Neither are allowed as "whitespace" characters in Bali Document Notation™
+(Bali).  In fact, the only allowed whitespace characters are the space (" ")
+and end-of-line ("\n") characters. It's simple and consistent.
+
+There are only a few notational conventions to be aware of when reading this
+document.
+
+All rule definitions and token regular expressions for the language grammar will
+be shown using _Crater Dog Syntax Notation™_ (aka "CDSN") in quoted blocks with
+a vertical line to the left of it like this:
+>     $Document: Component Parameters? note?
+
+There are three types of definitions to be aware of:
+ * `MixedCase` - References a rule definition.
+ * `lowercase` - References a token expression definition.
+ * `ALLCAPS` - References an expression fragment definition.
+
+Also, the following expression fragments are intrinsic to CDSN:
+ * `ANY` - Represents any unicode character except end-of-line.
+ * `EOL` - Represents an end-of-line character.
+ * `CONTROL` - Represents any control character.
+ * `DIGIT` - Represents any unicode digit.
+ * `LOWER` - Represents any unicode lowercase character.
+ * `UPPER` - Represents any unicode uppercase character.
+
+For a full description of CDSN click
+[here](https://github.com/craterdog/go-syntax-notation/blob/main/v7/syntax.cdsn).
+
+All example components are either shown inline like `true`, or as a document
+like this:
+```
+[
+    $firstName: "Hercule"
+    $lastName: "Poirot"
+    $born: <1861-02-25>
+    $died: <1946-08-12>  ! Spoiler Alert: It wasn't murder.
+]($type: <bali:/history/detectives/Headstones>)
+```
+
+The above example introduces the concept of an annotation. Annotations are
+notes or multiline comments that begin with a "!" character, reminiscent of
+the ⚠️  symbol to grab your attention.  And speaking of attention grabbing, we
+use this same symbol throughout this document to highlight important notes.
+
+## Documents
+Bali is a document-based language. Primitive components and collections of
+components are used to build up a document.
+>     $Document: Component Parameters? note?
+>     
+>     $Component:
+>         Element
+>         String
+>         Collection
+>         Procedure
+
+A document is made up of a—potentially parameterized—component followed by an
+optional note.
+
+### Parameters
+Parameters provide meta-information about a component.  In other programming
+languages this is often referred to as parameterized types or "generics".
+>     $Parameters: "(" Association* ")"
+>     
+>     $Association: Primitive ":" Document
+>     
+>     $Primitive:
+>         Element
+>         String
+
+The "Hercule Poirot" example document shown earlier defines a collection of
+attributes and a parameterized type.
+```
+[
+    $firstName: "Hercule"
+    $lastName: "Poirot"
+    $born: <1861-02-25>
+    $died: <1946-08-12>  ! Spoiler Alert: It wasn't murder.
+]($type: <bali:/history/detectives/Headstones>)
+```
+
+⚠️  Note that even though the "key" part of an association can be any primitive
+type, for a parameterized component it is almost always a symbol element type
+(prefixed with a "$" character).
+
+Once a document has been created it can then be formatted in a canonical way.
+
+![Lifecycle](https://raw.githubusercontent.com/wiki/bali-nebula/go-document-notation/docs/images/Lifecycle.jpg)
+
+Documents can be parsed into their corresponding abstract syntax tree (AST) and
+reformatted again with no loss of information (including annotations) in the
+round-trip lifecycle.
+
+⚠️  A document may contain any UTF-8 encoded character including emojis.
+
+Here are several more examples of documents with and without parameters and
+notes:
+```
+"Derk Norton"
+
+12.95($currency: $USD)  ! Automatic withdrawal.
+
+<1970-01-01T00:00:00.000>(
+    $country: $England
+    $city: $Greenwich
+)
+
+[1..∞)  ! The ordinal numbers.
+```
+
+Parameters can be listed inline or on separate lines.  In either case, at least
+one parameter is required for a parameterized component.
+
+⚠️  Also note that commas are never used to separate parameters.
+
+Here are some example contexts:
+```
+($units: $meters)
+
+($type: /bali/types/collections/Set/v1(
+    $ValueType: /bali/types/elements/Symbol/v1
+))
+
+(
+    $type: /starbucks/types/Transaction/v2.3
+    $tag: #HSPJ9GJ347D6D294YS0R6TQW33GDCSRS
+    $version: v1
+    $permissions: /bali/permissions/public/v1
+    $previous: none
+)
+```
+
+⚠️  Notice that in the second example above, the set type is also parameterized
+with its value type.  This is fine since the "value" part of an association is
+any document.
+
+## Elements
+An element is a primitive type that is both atomic and immutable.
+>     $Element:
+>         angle
+>         boolean
+>         duration
+>         glyph
+>         moment
+>         number
+>         percentage
+>         probability
+>         resource
+>         symbol
+
+⚠️  While each element type is simply represented as a Go `string` in the abstract
+syntax tree (AST), each type maps directly to a corresponding element type in
+the `go-component-framework` github project located
+[here](https://github.com/craterdog/go-component-framework/wiki).
+
+### Angles
+An angle element is a token expression representing a mathematical angle
+measured in radians.
+>     $angle: '~' ('0' | AMPLITUDE)
+>     
+>     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION? | TRANSCENDENTAL) EXPONENT?
+>     
+>     $FRACTION: '.' BASE10+
+>     
+>     $ORDINAL: ['1'..'9'] BASE10*
+>     
+>     $BASE10: ['0'..'9']
+>     
+>     $TRANSCENDENTAL: "e" | "pi" | 'π' | "tau" | 'τ' | "phi" | 'φ'
+>     
+>     $EXPONENT: 'E' SIGN? ORDINAL
+>     
+>     $SIGN: '+' | '-'
+
+Each angle begins with a "~" character followed by the value zero, or a real
+amplitude. If the value of the angle is outside the range `[0..τ)` in the
+real numbers range it will automatically be **renormalized** by the
+`go-component-framework` angle class to be in that range.
+
+⚠️  The constant τ is equal to 2π. If this constant looks foreign (Greek) to
+you refer to the [Tau Manifesto](https://tauday.com/tau-manifesto) for a fun
+and thought provoking read.
+
+If you are unfamiliar with range notation (i.e. `[0..τ)`) see the section
+on [ranges](#ranges) for a descriptions of what they are and what the round
+and square brackets shown in the normalization range mean.
+
+Here are several examples of angles:
+```
+~π  ! This is equivalent to ~pi
+
+~0.707106781186548
+
+~0
+
+~τ  ! This is equivalent to ~tau
+```
+
+The last two examples would have the same value of zero due to the
+renormalization process.
+
+### Booleans
+A boolean element is a token expression that represents the standard boolean
+values `false` and `true`.
+>     $boolean: "false" | "true"
+
+### Durations
+A duration element is a token expression that represents a duration of time. It
+is independent of location and of any particular moment in time.
+>     $duration: "~P" (WEEKS | (YEARS? MONTHS? DAYS? ('T' HOURS? MINUTES? SECONDS?)?))
+>     
+>     $WEEKS: TIMESPAN 'W'
+>     
+>     $YEARS: TIMESPAN 'Y'
+>     
+>     $MONTHS: TIMESPAN 'M'
+>     
+>     $DAYS: TIMESPAN 'D'
+>     
+>     $HOURS: TIMESPAN 'H'
+>     
+>     $MINUTES: TIMESPAN 'M'
+>     
+>     $SECONDS: TIMESPAN 'S'
+>     
+>     $TIMESPAN: '0' | (ORDINAL FRACTION?)
+>     
+>     $ORDINAL: ['1'..'9'] BASE10*
+>     
+>     $FRACTION: '.' BASE10+
+>     
+>     $BASE10: ['0'..'9']
+
+Each duration begins with a "~" character followed by either a timespan of weeks,
+or a combination of timespans of years, months, days, hours, minutes,
+and seconds.
+
+Here are several examples of durations:
+```
+~P0W  ! No time duration at all.
+
+~P13.0446428W
+
+~P4Y
+
+~P30.4375D
+
+~PT7H15M
+
+~P1Y2M3DT4H5M6S
+```
+
+### Glyphs
+A glyph element is a token expression that represents a single, printable
+unicode character.
+>     $glyph: "'" (ESCAPE | ~[CONTROL]) "'"
+>     
+>     $ESCAPE: '\' (UNICODE | ['a' 'b' 'f' 'n' 'r' 't' 'v' '\'])
+>     
+>     $UNICODE: ('u' BASE16{4}) | ('U' BASE16{8})
+>     
+>     $BASE16: BASE10 | ['a'..'f']
+>     
+>     $BASE10: ['0'..'9']
+
+A quoted string can be viewed as a sequence of glyphs.
+
+Here are several examples of glyphs:
+```
+'X'
+
+'😊'
+
+'界'
+
+'''  ! The glyph for a single quote.
+```
+⚠️  Notice that even a single quote can easily be represented as a glyph
+without requiring any escape sequences.
+
+### Moments
+A moment element on the other hand is a token expression that represents a
+particular moment in time with respect to Greenwich, England (i.e. UTC). It can
+be parameterized to refer to a different location by appending the appropriate
+context.
+>     $moment: '<' SIGN? YEAR ('-' MONTH ('-' DAY ('T' HOUR (':' MINUTE (':' SECOND FRACTION?)?)?)?)?)? '>'
+>     
+>     $SIGN: '+' | '-'
+>     
+>     $YEAR: '0' | ORDINAL
+>     
+>     $MONTH: ('0' ['1'..'9']) | ('1' ['0'..'2'])
+>     
+>     $DAY: (['0'..'2'] ['1'..'9']) | ('3' ['0'..'1'])
+>     
+>     $HOUR: (['0'..'1'] ['0'..'9']) | ('2' ['0'..'3'])
+>     
+>     $MINUTE: ['0'..'5'] ['0'..'9']
+>     
+>     $SECOND: (['0'..'5'] ['0'..'9']) | ('6' ['0'..'1'])
+>     
+>     $FRACTION: '.' BASE10+
+>     
+>     $ORDINAL: ['1'..'9'] BASE10*
+>     
+>     $BASE10: ['0'..'9']
+
+Each moment in time is delimited by angle brackets. A moment must have a year
+followed by optional month, day, hour, minute, second and fraction of a second.
+
+⚠️  A moment can be negative to denote a moment before the common era (BCE).
+
+Here are a few examples of moments:
+```
+<1776>
+
+<2009-04-01>
+
+<-1-02-03T04:05:06.789>
+```
+
+### Numbers
+A number element is a token expression that represents a complex number mapped
+to the [Riemann sphere](https://en.wikipedia.org/wiki/Riemann_sphere) which has
+a single zero value at the south pole and a single infinite value at the
+north pole. The values `1`, `i`, `-1`, and `-i` are arranged evenly
+counter-clockwise (looking downward) around the equator of the sphere. All
+other numbers map somewhere onto the surface of the sphere.
+>     
+>     $number: POLAR | RECTANGULAR | IMAGINARY | REAL
+>     
+>     $POLAR: AMPLITUDE "e^" ('~' ('0' | AMPLITUDE))? 'i'
+>     
+>     $RECTANGULAR: SIGN? AMPLITUDE SIGN AMPLITUDE 'i'
+>     
+>     $IMAGINARY: FLOAT 'i'
+>     
+>     $REAL: FLOAT | '0' | INFINITY | UNDEFINED
+>     
+>     $FLOAT: SIGN? AMPLITUDE
+>     
+>     $SIGN: '+' | '-'
+>     
+>     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION? | TRANSCENDENTAL) EXPONENT?
+>     
+>     $FRACTION: '.' BASE10+
+>     
+>     $ORDINAL: ['1'..'9'] BASE10*
+>     
+>     $BASE10: ['0'..'9']
+>     
+>     $TRANSCENDENTAL: "e" | "pi" | 'π' | "tau" | 'τ' | "phi" | 'φ'
+>     
+>     $EXPONENT: 'E' SIGN? ORDINAL
+>     
+>     $INFINITY: SIGN? ("infinity" | '∞')
+>     
+>     $UNDEFINED: "undefined"
+
+A number that has no real part or has no imaginary part is represented as
+a pure imaginary number or a pure real number respectively. Zero and infinity
+each have their own representation.
+
+A complex number in rectangular form consists of a real floating point value
+and an imaginary floating point value. A complex number in polar form consists
+of an unsigned real amplitude and an imaginary phase in the range `[~0..~τ)`.
+
+⚠️  Using the Riemann sphere makes our number system just about as mathematically
+complete as is known to be possible. The mapping removes many of the
+idiosyncrasies associated with the "normal" complex plane. This simplifies most
+of the mathematical operations involving zero and infinity:
+```
+z + 0 = 0
+z + ∞ = ∞
+
+z - ∞ = ∞  ! z ≠ ∞
+∞ - z = ∞  ! z ≠ ∞
+
+z * 0 = 0  ! z ≠ ∞
+z * ∞ = ∞  ! z ≠ 0
+
+0 / z = 0  ! z ≠ 0
+z / 0 = ∞  ! z ≠ 0
+
+z / ∞ = 0  ! z ≠ ∞
+∞ / z = ∞  ! z ≠ ∞
+
+z ^ 0 = 1  ! By definition.
+0 ^ z = 0  ! z ≠ 0
+
+1 ^ z = 1
+z ^ 1 = z
+
+z ^ ∞ = ∞  ! z ≠ 0
+∞ ^ z = ∞  ! z ≠ 0
+```
+
+And only leaves the following operations as `undefined`:
+```
+ ∞ - ∞ = undefined
+ 0 * ∞ = undefined
+ 0 / 0 = undefined
+ ∞ / ∞ = undefined
+ i ^ z = undefined  ! z ≠ 1
+-1 ^ z = undefined  ! z ≠ 1
+-i ^ z = undefined  ! z ≠ 1
+```
+
+The resulting number system is easier to use for most applications. For
+numerical analysis the ANSI plus and minus zero values are often used as a
+crutch that leads to misleading convergence information for oscillating
+functions. In the case of numerical analysis it is probably better to track
+the course of the function as it converges than to look at the final value.
+
+Here are a bunch of examples of numbers:
+```
+undefined
+
+0
+
+1.23
+
+6.62607015E-34  ! The Planck constant.
+
+e
+
+π
+
+i
+
+πi
+
+-i
+
+-τi
+
+∞
+
+infinity
+
+1-1i
+
+-3+4i        ! An example of rectangular form.
+
+1.23E45e^~πi  ! An example of polar form.
+```
+
+⚠️  One final note, even though the values `-∞` and `+∞` have no meaning on the
+Riemann Sphere they do have meaning on the real number line. For example, the
+numbers in the range `(-∞..+∞)` include all real numbers (see the section on
+[ranges](#range) for a better understanding of this concept).
+
+### Percentages
+A percentage element is a token expression that represents the normal meaning of
+a percentage using the standard notation.
+>     $percentage: REAL '%'
+>     
+>     $REAL: FLOAT | '0' | INFINITY | UNDEFINED
+>     
+>     $FLOAT: SIGN? AMPLITUDE
+>     
+>     $SIGN: '+' | '-'
+>     
+>     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION? | TRANSCENDENTAL) EXPONENT?
+>     
+>     $FRACTION: '.' BASE10+
+>     
+>     $ORDINAL: ['1'..'9'] BASE10*
+>     
+>     $BASE10: ['0'..'9']
+>     
+>     $TRANSCENDENTAL: "e" | "pi" | 'π' | "tau" | 'τ' | "phi" | 'φ'
+>     
+>     $EXPONENT: 'E' SIGN? ORDINAL
+>     
+>     $INFINITY: SIGN? ("infinity" | '∞')
+>     
+>     $UNDEFINED: "undefined"
+
+Each percentage is a real value followed by the percent sign. The actual value
+of the percent is that real number divided by 100.
+
+Here are a few examples of percentages:
+```
+-5%
+
+0%
+
+23.5%
+
+100%
+
+123.4%
+```
+
+### Probabilities
+A probability element is a token expression that represents the standard
+mathematical meaning of a probability in the range `[0..1]` of real numbers
+(again, see the section on [ranges](#range) if this notation is new to you).
+>     $probability: 'p' ('0' FRACTION? | "1")
+>     
+>     $FRACTION: '.' BASE10+
+>     
+>     $BASE10: ['0'..'9']
+
+A few example probabilities this distinction more clear:
+```
+p0      ! Will never occur.
+
+p0.001  ! Is unlikely to occur.
+
+p0.5    ! Has an even chance of occurring.
+
+p1      ! Will always occur.
+```
+
+### Resources
+A resource element is a token expression that represents a _uniform resource
+identifier_ or [URI](https://en.wikipedia.org/wiki/Uniform_Resource_Identifier)
+and is used to refer to and access anything on the web.
+>     $resource: '<' SCHEME ':' ("//" AUTHORITY)? '/' PATH ('?' QUERY)? ('#' FRAGMENT)? '>'
+>     
+>     $SCHEME: ALPHA (ALPHANUMERIC | '+' | '-' | '.')*
+>     
+>     $AUTHORITY: ~['/' CONTROL]+
+>     
+>     $PATH: ~['?' '#' '>' CONTROL]*
+>     
+>     $QUERY: ~['#' '>' CONTROL]*
+>     
+>     $FRAGMENT: ~['>' CONTROL]*
+>     
+>     $ALPHANUMERIC: ALPHA | BASE10
+>     
+>     $ALPHA: ['A'..'Z' 'a'..'z']
+>     
+>     $BASE10: ['0'..'9']
+
+⚠️  The different parts of a resource have the standard syntax and meaning. The
+only thing special about the Bali Document Notation™ (Bali) for a URI is that
+each resource is enclosed in angle brackets.
+
+Here are a few examples of resources:
+```
+<https://google.com>
+
+<https://github.com/bali-nebula/go-document-notation/wiki/Language-Specification#Resources>
+
+<mailto:craterdog@gmail.com>
+
+<bali:/types/collections/Set:v3>
+```
+
+### Symbols
+A symbol element is a token expression that represents the name of a local
+value.  The value associated with the symbol may be a variable, attribute,
+parameter or even a procedure.
+>     $symbol: '$' identifier
+>     
+>     $identifier: LETTER (LETTER | DIGIT | '-')*
+>     
+>     $LETTER: LOWER | UPPER
+
+To refer to the value of the symbol rather than the symbol itself, simply use
+the identifier part of the symbol without the "$" prefix.
+
+A symbol is specified when a component value is being assigned to it, either
+in a `let` clause or in an explicit attribute or parameter declaration. The
+identifier for the symbol is then used when accessing the component value
+associated with it.
+
+⚠️  Most programming languages don't make the distinction between the name of a
+component and the value of the component, but by doing so, Bali allows symbols
+to be assigned as the value of other symbols which is very powerful for certain
+applications.
+
+Here are a few examples of symbols:
+```
+$index
+
+$x
+
+$List
+
+$getValue
+```
+
+## Strings
+A string is a primitive type that is immutable but is made up of a sequence of
+more basic values that may be iterated over.
+>     String:
+>         binary
+>         bytecode
+>         name
+>         narrative
+>         pattern
+>         quote
+>         tag
+>         version
+
+⚠️  As with elements, each string type is represented as a Go `string` in the
+abstract syntax tree (AST).  Again, each string type maps directly to a
+corresponding string type in the `go-component-framework` github project.
+
+### Binaries
+A binary string is a token expression that represents a sequence of bytes that
+have been encoded using base 64 encoding.
+>     $binary: "'>" (EOL (SPACE* BASE64{2..60} EOL)+ SPACE*)? "<'"
+>     
+>     $BASE64: ALPHANUMERIC | ['+' '/']
+>     
+>     $ALPHANUMERIC: ALPHA | BASE10
+>     
+>     $ALPHA: ['A'..'Z' 'a'..'z']
+>     
+>     $BASE10: ['0'..'9']
+
+The binary string type spans multiple lines and is formatted to 60 character
+indented blocks, each on their own line.  We include—as part of the
+delimiters—angle brackets that point in the direction of the multiline binary
+string. This makes it easy to see the beginning and ending of the binary string.
+
+Here are several examples of binary strings:
+```
+'><'  ! An empty binary string (like the contents of an empty file).
+
+'>
+    NyiXwRMG7OzG8P8y21A6lTFKWU6sFel5vCaYw1kslyq0gLkJTMHu5iNaFRwZ
+<'
+
+'>
+    EEzlwvUOVeuvUfs/IbPxLTZQqSFuy50r/XLCHdtnkB/fdwTzcwd3ManlLh+G
+    WnQ4dN6fednRMep1pKYUVsEXaTz63jIwM62ID0hCukrP3CRiHZwYIgKnQ00w
+    Rrk30KChDM1NILvA675+T6yR7P3xg/d8v/Rd35WPe4fZ5ACLzf6J7+ZTGDws
+    SZX92PsBv+4fiMG4dLUMxjnNVvN9LElT9nVy7BAB9i5PiBOr2hFuV8+FTTBy
+    oE89y7SjSM7BLw7m6DEfYJf5sapuz05pythmmqcqbbU9eDWkEfLbaS5MxYdN
+    JocIaQNamhzDhmriK0WEWNdUdzRC992R2ZkTYAQ8vg
+<'  ! This is a multiline binary string with 60 characters (45 bytes) per line.
+```
+
+### Bytecodes
+A bytecode string is a token expression that represents a sequence of assembly
+instructions that have been encoded using base 16 (hexadecimal) encoding.
+>     $bytecode: "'>" EOL (SPACE* INSTRUCTION{1..12} EOL)+ SPACE* "<'"
+>     
+>     $INSTRUCTION: ':' BASE16{4}
+>     
+>     $BASE16: BASE10 | ['a'..'f']
+>     
+>     $BASE10: ['0'..'9']
+
+The bytecode string type spans multiple lines and is formatted to 12 instruction
+indented blocks, each on their own line.  Unlike binary strings bytecode strings
+cannot be empty.  They must contain at least one instruction.  Each instruction
+begins with a colon.
+
+Here a couple examples of bytecode strings:
+```
+'>
+    :a1b2:c3d4:e5f6
+<'
+
+'>
+    :0053:11d7:22ce:0458:0522:05ec:0c34:1661:04a0:26e2:1c53:0085
+    :22b8:13b3
+<'  ! This is a multiline bytecode string with 12 instructions per line.
+```
+
+### Names
+A name string is a token expression that represents a sequence of identifiers
+in a hierarchical name space.
+>     $name: ('/' identifier)+
+>     
+>     $identifier: LETTER (LETTER | DIGIT | '-')*
+>     
+>     $LETTER: LOWER | UPPER
+
+Each name is a string of identifiers each beginning with a "/" character. Each
+identifier must begin with a letter and may be followed by additional letters
+and digits separated by optional dash characters.
+
+Here are a few examples of name strings:
+```
+/bali
+
+/types/strings/Name
+
+/acme/products/end-of-life/WizBang1000
+```
+
+### Narratives
+A narrative string is a token expression that represents a sequence of unicode
+characters spanning multiple indented lines. It is useful for capturing a text
+narrative without having to escape special characters like quotes and
+end-of-line (i.e. EOL) markers.
+>     $narrative: "\">" EOL (ANY | EOL)+ EOL SPACE* "<\""
+
+⚠️  As with the other multiline string types we include as part of the delimiters
+angle brackets that point in the direction of the multiline narrative string.
+This makes it easy to distinguish between a single line quote and a multiline
+narrative string.
+
+Here is a simple example of a narrative string:
+```
+">
+    Cascading Water
+    Shimmering in the Moonlight
+    Sweet Serenity
+        - Haiku by Derk Norton
+<"
+```
+
+The content of each narrative string is indented to make it easier to spot
+between the delimiters.
+
+### Patterns
+A pattern string is a token expression that represents a
+[regular expression](https://github.com/google/re2/wiki/Syntax) that can be
+used to match the unicode character string patterns in other elements.
+>     $pattern: "none" | REGEX | "any"
+>     
+>     $REGEX: '"' CHARACTER+ '"' '?'
+>     
+>     $CHARACTER: ESCAPE | '\' '"' | ~['"' CONTROL]
+>     
+>     $ESCAPE: '\' (UNICODE | ['a' 'b' 'f' 'n' 'r' 't' 'v' '\'])
+>     
+>     $UNICODE: ('u' BASE16{4}) | ('U' BASE16{8})
+>     
+>     $BASE16: BASE10 | ['a'..'f']
+>     
+>     $BASE10: ['0'..'9']
+
+Each pattern is either a keyword (`none` or `any`) or a quoted string followed
+by a question mark. But the text string in the quotes must be a valid regular
+expression.
+
+Here are a few examples of patterns:
+```
+none          ! Matches no text string.
+
+"b[aeiou]t"?  ! Matches "bat", "bet", "bit", "bot", and "but".
+
+any           ! Matches any text string.
+
+```
+
+### Quotes
+A quote string is a token expression that represents a single-line sequence of
+unicode characters within a pair of double quotes. A quote string is used for
+capturing information about things that don't take up more than one line.
+>     $quote: '"' CHARACTER* '"'
+>     
+>     $CHARACTER: ESCAPE | '\' '"' | ~['"' CONTROL]
+>     
+>     $ESCAPE: '\' (UNICODE | ['a' 'b' 'f' 'n' 'r' 't' 'v' '\'])
+>     
+>     $UNICODE: ('u' BASE16{4}) | ('U' BASE16{8})
+>     
+>     $BASE16: BASE10 | ['a'..'f']
+>     
+>     $BASE10: ['0'..'9']
+
+Here are a few examples of quote strings:
+```
+""  ! This is an empty quote.
+
+"To be, or not to be, that is the question..."
+
+"This quote contains an escaped \" character."
+```
+
+### Tags
+A tag string is a token expression that represents a random identifier that is
+guaranteed to be unique within a sample space that is much smaller than the
+square root of the total number of possible tags of the same size.  A tag string
+works well as an opaque key in data stores.
+>     $tag: '#' BASE32{13..}
+>     
+>     $BASE32: BASE10 | ['A'..'D' 'F'..'H' 'J'..'N' 'P'..'T' 'V'..'Z']
+>     
+>     $BASE10: ['0'..'9']
+
+A minimum of 13 base 32 characters (8 bytes) is required for each tag string.
+This ensures that the tag string is self hashing.
+
+⚠️  The characters used for the base 32 encoding eliminate the vowels "E", "I",
+"O" and "U" to avoid confusion with zero and one and to help avoid random
+(potentially offensive) words occurring in the encoding string.
+
+### Versions
+A version string is a token expression that represents a sequence of ordinal
+numbers that specify the different version levels for the version string.
+>     $version: 'v' ORDINAL ('.' ORDINAL)*
+>     
+>     $ORDINAL: ['1'..'9'] BASE10*
+>     
+>     $BASE10: ['0'..'9']
+
+⚠️  Since an ordinal number cannot be zero, none of the version levels can be
+zero.  What is the "zeroth" version of something anyway? It causes endless
+confusion so we don't support such a thing.
+
+Here are a few examples of version strings:
+```
+v1
+
+v1.2
+
+v3.16.5
+```
+
+## Collections
+A collection is a composite type that is made up of a mutable sequence of
+subcomponents that may be iterated over.  Each subcomponent is also considered a
+document.  This recursive nature of documents is what gives the Bali language
+its descriptive power.
+>     $Collection:
+>         Range
+>         Items
+>         Attributes
+
+⚠️  Unlike primitive types like elements and strings, each collection type is
+represented by a Go class in the abstract syntax tree (AST).  Nevertheless,
+each collection type maps directly to a corresponding collection type in the
+`go-component-framework` github project.
+
+Each collection is delimited by brackets and its subcomponents can either be
+listed inline (again with no commas) or with each subcomponent on a separate
+line.  If the subcomponents are on separate lines each subcomponent may
+include a trailing note.
+
+### Ranges
+A range collection specifies a sequence of primitive values by identifying the
+first and last values (i.e. the endpoints) in the range.  Like all collections
+the values in a range can be iterated over.
+>     $Range: Bra Primitive ".." Primitive Ket
+>     
+>     $Bra:
+>         "["
+>         "("
+>     
+>     $Ket:
+>         "]"
+>         ")"
+>     
+>     $Primitive:
+>         Element
+>         String
+
+⚠️  Each range is delimited by
+[bra-kets](https://en.wikipedia.org/wiki/Bra%E2%80%93ket_notation)—shamelessly
+stolen from QFT. The type of bracket on each end of the range determines whether
+or not that endpoint is included in the range.
+ * `(a..b)` - Neither endpoint is included.
+ * `[a..b)` - Only the left endpoint is included.
+ * `(a..b]` - Only the right endpoint is included.
+ * `[a..b]` - Both endpoints are included.
+
+The primitive endpoint values are ordered and the first value must come before
+the last value when listed in order.
+
+Here are a some examples of range collections:
+```
+[1..100]      ! All ordinal numbers in the range 1 to 100.
+
+['a'..'z']    ! All ASCII lowercase glyphs.
+
+["A".."Fe")   ! The words in a dictionary beginning with "A" and ending before "Fe".
+
+(v1.2..v1.6]  ! A range of valid version numbers.
+
+[~0..~τ)      ! All legal angles where τ has the value 2π.
+
+[0..+∞)       ! All non-negative real numbers.
+
+(-∞..+∞)      ! All real numbers.
+```
+
+### Items
+An item collection is a sequence of entities.  Like all collections the entities
+in an item collection can be iterated over.
+>     $Items: "[" Entity* "]"
+>     
+>     $Entity: Document
+
+Each entity is simply a document, but since entities have slightly different
+formatting requirements they are considered different concepts.
+
+Here are a few examples of item collections:
+```
+[$foo $bar $baz]  ! An inline item collection.
+
+[
+    $red
+    $orange
+    $yellow
+    $green
+    $blue
+    $indigo  ! The forgotten color.
+    $violet
+]  ! A multiline item collection.
+
+[ ]  ! An empty item collection.
+```
+
+The examples demonstrate trailing notes on both an item and at the end of a
+collection.
+
+### Attributes
+An attribute collection is a sequence of key-value associations.  Like all
+collections the attributes in an attribute collection can be iterated over.
+>     $Attributes: "[" Association+ "]"
+>     
+>     $Association: Primitive ":" Document
+>     
+>     $Primitive:
+>         Element
+>         String
+
+An association maintains a binding between an immutable primitive key and a
+mutable document value.
+
+Here are a few examples of attribute collections:
+```
+[$foo: 1 $bar: 2]  ! This is an inline attribute collection.
+
+[
+    "pi": ~π
+    "phi": φ  ! The golden mean.
+    "e": e
+    "ordinals": [0..)
+]  ! This is a multiline attribute collection.
+
+[:]  ! This is an empty attribute collection.
+```
+
+Again trailing notes are demonstrated.
+
+⚠️  Note that an empty attribute collection is represented as `[:]` rather than
+`[ ]` to distinguish it from an empty item collection.
+
+## Procedures
+A procedure is a composite type that is made up of a mutable sequence of
+lines that may be iterated over.
+>     $Procedure: "{" Line* "}"
+>     
+>     $Line:
+>         Annotation
+>         Statement
+
+A line is either an annotation describing the next line or a statement.
+
+Here are a few simple examples of procedures:
+```
+{ }  ! This is an empty procedure.
+
+{
+    ! This is an infinite loop.
+    while true do {
+    }
+}
+```
+
+### Annotations
+An annotation is either a single line note or a multiline comment that adds
+freeform context to a procedure.
+>     $Annotation:
+>         note
+>         comment
+>     
+>     $note: "! " ~[CONTROL]*
+>     
+>     $comment: "!>" EOL (ANY | EOL)+ EOL SPACE* "<!"
+>     
+
+⚠️  Note that unlike in most programming languages, annotations in the Bali
+language are **not** ignored by the parser and are included in the abstract
+syntax tree (AST) definition.
+
+Here are a couple more examples of annotations:
+```
+! This is a note.  It only takes up a single line.
+
+!>
+    This is a multiline
+    comment containing a
+
+    blank line.
+<!
+```
+
+The text for a comment is indented to make it easier to spot between the two
+delimiters.
+
+### Statements
+Every statement consists of a main clause that defines the primary action to be
+performed and an optional (exception handling) on clause that attempts to handle
+any exceptions that are thrown while executing the main clause.
+>     $Statement: MainClause OnClause?
+>     
+>     $OnClause: "on" Failure MatchingClause+
+>     
+>     $Failure: symbol
+>     
+>     $MatchingClause: "matching" Template "do" Procedure
+>     
+>     $Template: Expression
+
+Each statement describes an action to be performed by the Bali Virtual Machine™
+(BVM), possibly conditionally.
+
+⚠️  Note, [expressions](#expressions) will be covered later in this document.  In
+the meantime,the four types of main clauses will be covered in the next few
+sections.
+
+An on clause provides at least one template pattern to compare the with the
+cause of the failure and an associated procedure to be executed if the pattern
+matches.
+
+An example of a statement showing each part is as follows:
+```
+if $success do {
+    ! Do something fun...
+} on $exception matching rangeException do {
+    ! Handle a range exception.
+} matching typeException do {
+    ! Handle a type exception.
+} matching systemException do {
+    ! Handle a system exception.
+} matching any do {
+    ! Handle anything else...
+}
+```
+
+⚠️  An on clause template may specify only some attributes of the exception to
+be matched.  This provides a lot of flexibility when grouping related exception
+types together.
+
+There are four types of main clauses that can be included in a statement.
+>     $MainClause:
+>         FlowControl
+>         ActionInduction
+>         MessageHandling
+>         RepositoryAccess
+
+We will cover each type in the next sections of this document.  But for now,
+here are simple examples of statements showing each type of main clause:
+```
+! Flow Control
+if $success do {
+    ! Do something fun...
+}
+
+! Action Induction
+let $item := iterator<-getNext()
+
+! Message Handling
+post [$hello: "World"] to notifications
+
+! Repository Access
+notarize draft as contract
+```
+
+⚠️  Notice that flow control statements contain additional procedures making the
+definition of a procedure recursive and providing the rich power expected of a
+procedural programming language.
+
+We begin with the flow control main clause types.
+>     $FlowControl:
+>         IfClause
+>         SelectClause
+>         WhileClause
+>         WithClause
+>         ContinueClause
+>         BreakClause
+>         ReturnClause
+>         ThrowClause
+
+### If Clauses
+An if clause tells the BVM to execute the specified procedure if the specified
+boolean condition is true.
+>     $IfClause: "if" Condition "do" Procedure
+>     
+>     $Condition: Expression
+
+A simple example of this type of clause is as follows:
+```
+if size < 0 do {
+    return $negative
+}
+```
+
+⚠️  Notice that there is no `else` clause as in most other languages. The next
+type of clause makes an else clause unnecessary.
+
+### Select Clauses
+A select clause tells the BVM to evaluate the specified target expression and
+then execute the procedure associated with the first matching pattern expression
+in a sequence of one or more possible pattern expressions.
+>     $SelectClause: "select" Target MatchingClause+
+>     
+>     $Target:
+>         Function
+>         Method
+>         Subcomponent
+>         Value
+>     
+>     $MatchingClause: "matching" Template "do" Procedure
+>     
+>     $Template: Expression
+
+⚠️  The possible target [expression](#expressions) types are defined in detail
+later in this document.
+
+This type of statement corresponds to a typical `switch` statement in other
+programming languages.
+
+A simple example of this type of clause is as follows:
+```
+select color matching $red do {
+    ! Do something red.
+} matching $green do {
+    ! Do something green.
+} matching $blue do {
+    ! Do something blue.
+} matching any do {
+    ! Handle anything else...
+}
+```
+
+In this example the value of the variable `color` is matched against three
+possible symbols (`$red`, `$green` and `$blue`). The last matching block will
+match `any` pattern and is like a `default` clause in most languages.
+
+⚠️  A `select` clause can also be used to implement a typical multi-conditional
+if-then-else style statement as follows:
+```
+select true matching size < 0 do {
+    let $relationship := "less than"
+} matching size = 0 do {
+    let $relationship := "equal to"
+} matching any do {
+    let $relationship := "more than"
+}
+```
+
+In this case, the `select` clause causes the BVM to execute the procedure
+associated with the first pattern expression that evaluates as `true` and ignore
+the rest. Again, the last pattern matches anything so it corresponds to the
+typical `else` part of an if-then-else statement.
+
+### While Clauses
+A while clause tells the BVM to repeatedly execute the specified procedure
+while the specified boolean condition is true.
+>     $WhileClause: "while" Condition "do" Procedure
+>     
+>     $Condition: Expression
+
+A simple example of this type of clause is as follows:
+```
+while size > capacity do {
+    let $capacity *= 2  ! Not enough room so double the capacity.
+}
+```
+
+### With Clauses
+A with clause tells the BVM to iterate through each value in the sequence
+represented by an expression and perform a procedure once for each value.
+>     $WithClause: "with" "each" Variable "in" Sequence "do" Procedure
+>     
+>     $Variable: symbol
+>     
+>     $Sequence: Expression
+
+The value of each item from the sequence will be assigned to a variable for
+that item which can be then be referenced from within the procedure.
+
+A simple example of this type of clause is as follows:
+```
+with each $color in list do {
+    if color = $violet do {
+        return color
+    }
+    return none
+}
+```
+
+⚠️  Notice in the example that the comparison of two values uses the "=" operator
+rather than the "==" operator as in most other programming languages. This seems
+more intuitive and easier to read. See the [expressions](#expressions) section
+for more details.
+
+### Continue Clauses
+A continue clause tells the BVM to go back to the start of the first statement
+in the enclosing with clause or while clause procedure. It essentially
+starts the next iteration of the enclosing loop.
+>     $ContinueClause: "continue" "loop"
+
+A simple example of this type of clause is as follows:
+```
+while iterator.hasNext() do {
+    let $value := iterator.getNext()
+    if value = none {
+        continue loop  ! Skip this one.
+    }
+    ! Process the value...
+}
+```
+
+### Break Clauses
+A break clause tells the BVM to go to the first statement following the
+enclosing with clause or while clause procedure. It essentially exits
+out of the enclosing loop.
+>     $BreakClause: "break" "loop"
+
+A simple example of this type of clause is as follows:
+```
+with each $value in set do {
+    if value = candidate {
+        let $foundIt := true
+        break loop  ! No need to keep looking.
+    }
+}
+```
+
+### Return Clauses
+A return clause tells the BVM to return control back to the calling procedure
+with a expression as the result. The calling procedure will be the result of a
+method invocation.
+>     $ReturnClause: "return" Result
+>     
+>     $Result: Expression
+
+A couple simple examples of this type of clause are as follows:
+```
+return none  ! There was no result.
+
+return <bali:/types/strings/Binary:v1>
+```
+
+⚠️  Notice that the result in a return clause is not optional as in most
+programming languages.  When there is no return clause at the end of a procedure
+the result of the last operation is the default return value.  This makes it
+easy to use simple procedures to do substitution in [narratives](#narratives) as
+follows:
+```
+">
+    Dear {guestName},
+    Welcome to the Bali Nebula™ where we say "Bali is out of this World!".
+
+    Your guide,
+    The craterdog
+<"
+```
+The value of the `guestName` variable will replace the `{guestName}`
+placeholder in the narrative template.
+
+### Throw Clauses
+A throw clause tells the BVM to search the exception handler stack for the
+current statement and all calling statements for an exception clause that
+matches the type of the specified expression. If a matching exception clause is
+found the BVM transfers control to the first statement in that exception clause.
+>     $ThrowClause: "throw" Exception
+>     
+>     $Exception: Expression
+
+An example of this clause type is as follows:
+```
+throw typeException
+```
+
+Now we look at the action induction main clause types.
+>     $ActionInduction:
+>         DoClause
+>         LetClause
+
+### Do Clauses
+A do clause tells the BVM to invoke a function or a method on a value.
+>     $DoClause: "do" Invocation
+>     
+>     $Invocation:
+>         Function
+>         Method
+
+⚠️  The possible invocation [expression](#expressions) types are defined in
+detail later in this document.
+
+Some examples of this clause type is as follows:
+```
+do setAttribute(catalog, key, value)  ! Invoke an intrinsic function.
+do service<~submitOrder(order)  ! Invoke a method on an instance of a class.
+```
+### Let Clauses
+A let clause tells the BVM to evaluate an expression and assign the result to a
+recipient in various ways.
+>     $LetClause: "let" Recipient Assignment Expression
+>     
+>     $Assignment:
+>         ":="
+>         "?="
+>         "+="
+>         "-="
+>         "*="
+>         "/="
+>     
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Variable: symbol
+
+Each assignment operator has different symantics associated with it:
+ * `:=` The recipient is assigned the value of the expression.
+ * `?=` The recipient is assigned the value of the expression if it doesn't already have a value.
+ * `+=` The recipient is assigned the value of the recipient plus the expression.
+ * `-=` The recipient is assigned the value of the recipient minus the expression.
+ * `*=` The recipient is assigned the value of the recipient times the expression.
+ * `/=` The recipient is assigned the value of the recipient divided by the expression.
+
+The symantics of the characters preceding the equals sign are consistent
+throughout Bali, A colon is always used for assignment, and the arithmetic
+operators are always used for arithmetic.
+
+The recipient of an assignment can be either the symbol for a variable or an
+indexed subcomponent within a named composite component.  A
+[subcomponent](#subcomponent-expressions) expression is defined in more
+detail later in this document.
+
+Next we look at the message handling main clause types.
+>     $MessageHandling:
+>         PostClause
+>         RetrieveClause
+>         AcceptClause
+>         RejectClause
+>         PublishClause
+
+### Post Clauses
+A post clause tells the BVM to evaluate an expression and post it as a message
+to a shared message bag in the Bali Nebula™ referred to by another expression.
+Other processes can then retrieve the message from the same bag.
+>     $PostClause: "post" Message "to" Bag
+>     
+>     $Message: Expression
+>     
+>     $Bag: Expression
+
+An example of this clause type is as follows:
+```
+post [
+    $question: "Why aren't the messages in message bags ordered?"
+    $answer: ">
+        The messages are received and stored by servers that are distributed
+        across the Bali Nebula™ so the order that they are received is
+        meaningless, or at least "relative" according to Einstein.
+    <"
+] to <bali:/FAQs>
+```
+
+### Retrieve Clauses
+A retrieve clause tells the BVM to evaluate an expression as a shared message
+bag in the Bali Nebula™ from which to select a random message to be leased to
+the calling process until the lease runs out or the calling process accepts or
+rejects the message.  This leasing model is derived from the
+[tuple space](https://en.wikipedia.org/wiki/Tuple_space) concept.
+>     $RetrieveClause: "retrieve" Recipient "from" Bag
+>    
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Variable: symbol
+>     
+>     $Bag: Expression
+
+⚠️  A [subcomponent](#subcomponent-expressions) expression is defined in more
+detail later in this document.
+
+An example of this clause type is as follows:
+```
+retrieve $message from <bali:/acme/orders/new>
+```
+
+### Accept Clauses
+An accept clause tells the BVM that the calling process has has successfully
+handled a message it retrieved from a shared message bag in the Bali Nebula™.
+This causes the message to be removed permanently from the shared bag.
+>     $AcceptClause: "accept" Message
+>     
+>     $Message: Expression
+
+⚠️  If the message is accepted it is removed permanently from the message bag,
+otherwise the lease expires and the message is available to other processes that
+want to retrieve it.
+
+An example of this clause type is as follows:
+```
+accept message
+```
+
+### Reject Clauses
+A reject clause tells the BVM that the calling process was unable to handle a
+message it retrieved from a shared message bag in the Bali Nebula™.
+>     $RejectClause: "reject" Message
+>     
+>     $Message: Expression
+
+⚠️  If the message is rejected it is returned to the message bag, and is
+available to other processes that want to retrieve it.
+
+An example of this clause type is as follows:
+```
+reject messages[index]
+```
+
+### Publish Clauses
+A publish clause tells the BVM to evaluate an expression and publish it as a
+global event to the Bali Nebula™.
+>     $PublishClause: "publish" Event
+>     
+>     $Event: Expression
+
+⚠️  Other processes that are interested in that type of event will be notified
+asynchronously of its occurrence.
+
+An example of this clause type is as follows:
+```
+publish [
+    $type: $update
+    $before: <bali:/types/elements/Angle:v1>
+    $after: <bali:/types/elements/Angle:v1.1>
+]
+```
+
+And finally we look at the document repository access main clause types.
+>     $RepositoryAccess:
+>         CheckoutClause
+>         SaveClause
+>         DiscardClause
+>         NotarizeClause
+
+### Checkout Clauses
+A checkout clause tells the BVM to evaluate an expression for a citation to a
+signed document in the Bali Nebula™, checkout a new draft version of that
+document, and assign the draft version of the document to a recipient variable
+or attribute. An optional level can be included as a separate expression
+specifying which version level should be incremented.  If no level is specified
+the right-most version number is incremented.
+>     $CheckoutClause: "checkout" Recipient AtLevel? "from" Cited
+>    
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Variable: symbol
+>     
+>     $AtLevel: "at" "level" Expression
+>     
+>     $Cited: Expression
+
+⚠️  A [subcomponent](#subcomponent-expressions) expression is defined in more
+detail later in this document.
+
+Some examples of this clause type are as follows:
+```
+checkout $draft from <bali:/acme/products/WizBang1000:v1.2>  ! Returns draft v1.3
+
+checkout $draft at level 1 from <bali:/acme/products/WizBang1000:v1.2>  ! Returns draft v2
+
+checkout $draft at level 3 from <bali:/acme/products/WizBang1000:v1.2>  ! Returns draft v1.2.1
+```
+
+⚠️  Notice that there is never a value of 0 in a version level.
+
+### Save Clauses
+A save clause tells the BVM to evaluate an expression and save the resulting
+draft document in the Bali Nebula™. It returns a citation to the saved document
+which is assigned to the cited variable or attribute.
+>     $SaveClause: "save" Draft "as" Cited
+>     
+>     $Draft: Expression
+>     
+>     $Cited: Expression
+
+A couple of examples of this clause type are as follows:
+```
+save draft as $citation
+
+save drafts[current] as citations[current]
+```
+
+### Discard Clauses
+A discard clause tells the BVM to evaluate an expression and discard the draft
+document from the Bali Nebula™ associated with the resulting citation.
+>     $DiscardClause: "discard" Draft
+>     
+>     $Draft: Expression
+
+⚠️  Only draft documents can be discarded.
+
+An example of this clause type is as follows:
+```
+discard citation  ! The citation was to a draft document in the repository.
+```
+
+### Notarize Clauses
+A notarize clause tells the BVM to evaluate an expression, digitally notarize
+the resulting draft document, and save it permanently in the Bali Nebula™ as a
+signed document associated with a global citation expression.
+>     $NotarizeClause: "notarize" Draft "as" Cited
+>     
+>     $Draft: Expression
+>     
+>     $Cited: Expression
+
+An example of this clause type is as follows:
+```
+notarize report as <bali:/cool-things-R-us/reports/2020/Q3:v1.4>
+```
+
+This concludes our discussion of the four main clause types within statements.
+Now it is finally time to look at expressions in general since they are
+frequently referenced in the preceding sections.
+
+## Expressions
+An expression is a fundamental building block for many types of statements.
+Each expression returns a value at run-time usually after completing some simple
+processing to determine the value.  An expression consists of a subject that is
+operated on by zero or more predicates.
+>     $Expression: Subject Predicate*
+
+We will cover the various types of subjects first and then look at the
+operations that can be performed on them.
+>     $Subject:
+>         Document
+>         Subcomponent
+>         Precedence
+>         Referent
+>         Complement
+>         Inversion
+>         Magnitude
+>         Function
+>         Method
+>         Value
+
+The definition of a [document](#documents) was at the top of our language
+specification so there is no need to go into the details of what a document is.
+We begin, therefore, with the definition of what a subcomponent is.
+
+### Subcomponent Expressions
+Since components may be primitive or composite, we have the concept of a
+subcomponent that resides within a composite component.  The subcomponent is an
+item or an attribute within a collection component.
+>     $Subcomponent: identifier "[" Index+ "]"
+>     
+>     $Index:
+>         Value
+>         Primitive
+>     
+>     $Value: identifier
+>     
+>     $Primitive:
+>         Element
+>         String
+
+⚠️  A sequence of index expressions is used to identify the location of a
+subcomponent within the composite component. The sequence of indices must
+contain at least one index.
+
+Index types differ depending on the type of composite component to which the
+index is referring:
+ * For a string, range or collection of items, the index must be an ordinal
+ number in the range `[1..size]` for the size of the string, range or
+ collection of items.
+ * For a collection of attributes, the index must be a primitive component
+ type and must match one of the keys in the collection of attributes.
+
+In either case, the indices can be used to traverse a composite component to
+retrieve a specific subcomponent from the composite component.
+
+Here are a few examples of subcomponent expressions:
+```
+colors[index]
+
+order[$address]
+
+customers[
+    175
+    $firstName
+]
+```
+
+And here is an example of accessing the subcomponents of a named composite
+component:
+```
+$heroine: [
+    $firstName: "Elizabeth"
+    $lastName: "Bennet"
+    $address: [
+        "Longbourn Estate"
+        "Hertfordshire"
+        "England"
+    ]
+]
+
+let name := heroine[$lastName]
+let address := heroine[$address, 1]
+let county := heroine[$address, 2]
+```
+
+⚠️  Notice that using a sequence of indices makes it possible to access any depth
+of attribute within a named composite component. Also, when declaring the
+`$heroine` variable a symbol (with a "$") is used but when accessing its
+attributes an identifier (no "$") is used.
+
+### Precedence Expressions
+When the default left-to-right precedence ordering and associativity of an
+expression is not what is required, an explicit precedence can be stated by
+embedding it in parentheses.
+>     $Precedence: "(" Expression ")"
+
+Here are a few examples of explicit precedence expressions:
+```
+NOT (a and b)
+
+x * (y + z)
+
+z ^ (n + 1)
+```
+
+### Referent Expressions
+When the result of an expression references something else, it can be
+dereferenced by prepending an "@" character to the expression.
+>     $Referent: "@" Indirect
+
+Here are a few examples of referent expressions:
+```
+@nextSymbol
+
+@<https://google.com>
+
+@<bali:/types/elements/Number:v1>
+```
+
+### Complement Expressions
+The logical complement of an expression is supported using the logical
+complement operator.
+>     $Complement: "not" Logical
+
+This operator results in a call to the intrinsic function `not(component)`.
+
+Here are a few examples of complement expressions:
+```
+not true
+
+not aBoolean
+
+not aProbability
+```
+
+### Inversion Expressions
+The Bali language provides three different mathematical inversion operators.
+>     $Inversion: Inverse Numerical
+>     
+>     $Inverse:
+>         "-"
+>         "/"
+>         "*"
+
+Each operator results in a call to an intrinsic function:
+ * `-` (additive) calls `negative(number)`
+ * `/` (multiplicative) calls `reciprocal(number)`
+ * `*` (complex) calls `conjugate(number)`
+
+Here are a few examples of inversion expressions:
+```
+-x
+
+/50%      ! This results in 200%
+
+*(3+4i)  ! This results in 3-4i
+```
+
+### Magnitude Expressions
+The mathematical norm of a complex number is often known as its magnitude.  But
+magnitude can apply to the size of something like a string or sequence of
+things.
+>     $Magnitude: "|" Expression "|"
+
+The magnitude expression results in a call to the intrinsic function
+`magnitude(component)`
+
+Here are a few examples of magnitude expressions:
+```
+|x|
+
+|3-4i|  ! The result is 5.
+
+|1e^~πi|  ! The result is 1.
+
+|"Hello, 世界!"|  ! The result is 10 glyphs long.
+```
+
+### Function Expressions
+A function expression results in a call to one of the intrinsic functions
+supported by the BVM.
+>     $Function: identifier "(" Argument* ")"
+>     
+>     $Argument:
+>         Value
+>         Primitive
+>     
+>     $Value: identifier
+>     
+>     $Primitive:
+>         Element
+>         String
+
+Here are a few examples of function expressions:
+```
+now()  ! Returns the current moment.
+
+size(collection)
+
+getItem(collection, index)
+
+setAttribute(collection, key, value)
+```
+
+### Method Expressions
+A method expression invokes the procedure associated with the specified method
+defined in the class of the specified instance variable.
+>     $Method: identifier Invoke identifier "(" Argument* ")"
+>     
+>     $Invoke:
+>         "<-"
+>         "<~"
+>     
+>     $Argument:
+>         Value
+>         Primitive
+>     
+>     $Value: identifier
+>     
+>     $Primitive:
+>         Element
+>         String
+
+⚠️  The procedure may be invoked synchronously ("<-") or asynchronously ("<~").
+
+Here are a few examples of method expressions:
+```
+list<-sort()
+
+catalog<-containsKey($violet)
+
+queue<~close()
+```
+
+Now we will cover the various types of predicate operations that can be
+performed on an expression subject.
+>     $Expression: Subject Predicate*
+>     
+>     $Predicate: Operation Expression
+>     
+>     $Operation:
+>         LexicalOperator
+>         LogicalOperator
+>         ArithmeticOperator
+>         ComparisonOperator
+
+### Lexical Operators
+Sequential components can be chained together to form longer sequences using a
+lexical operator.
+>     $LexicalOperator:
+>         "&"
+
+This operator results in a call to the intrinsic function `chain(first, second)`.
+
+Here are a few examples of the use of lexical operators:
+```
+firstName & lastName
+
+[1, 2, 3] & [4, 5, 6]
+
+existingCustomers & newCustomers
+```
+
+### Logical Operators
+The standard Boolean logic operations are supported using logical operators.
+>     $LogicalOperator:
+>         "and"
+>         "san"
+>         "ior"
+>         "xor"
+
+Each operator results in a call to its corresponding intrinsic function:
+ * `and` calls `and(first, second)`
+ * `san` calls `san(first, second)`
+ * `ior` calls `ior(first, second)`
+ * `xor` calls `xor(first, second)`
+
+Here are a few examples of the use of logical operators:
+```
+(a san b) = (a and not b)
+
+(a xor b) = (a san b) ior (b san a)
+```
+
+### Arithmetic Operators
+Numerical components can be manipulated using arithmetic operators.
+>     $ArithmeticOperator:
+>         "+"
+>         "-"
+>         "*"
+>         "/"
+>         "%"
+>         "^"
+
+Each operator results in a call to its corresponding intrinsic function:
+ * `sum(first, second)`
+ * `difference(first, second)`
+ * `product(first, second)`
+ * `quotient(dividend, divisor)`
+ * `remainder(dividend, divisor)`
+ * `power(base, exponent)`
+
+Here are a few examples of the use of arithmetic operators:
+```
+n + 1
+
+1 - x
+
+2 * ~π
+
+(a * b) + (c * d)
+
+opposite / adjacent
+
+value % base
+
+2 ^ (n - 1)
+```
+
+### Comparison Operators
+There are several ways to compare two expressions using a comparison operator.
+>     $ComparisonOperator:
+>         "<"
+>         "="
+>         ">"
+>         "is"
+>         "matches"
+
+Each operator results in a call to its corresponding intrinsic function:
+ * `<` calls `isLess(first, second)`
+ * `=` calls `areEqual(first, second)`
+ * `>` calls `isMore(first, second)`
+ * `is` calls `areSame(first, second)`
+ * `matches` calls `doesMatch(component, pattern)`
+
+Here are a few examples of the use of comparison operators:
+```
+n < 0
+
+size = 0
+
+angle > ~π
+
+@thisName is @thatName  ! The two names reference the same component.
+
+string matches pattern
+```
+
+And that wraps up our discussion of all the language concept defined within the
+Bali Document Language™.
+
+## Example Program
+Putting all of these concepts together we demonstrate the implementation of the
+Towers of Hanoi puzzle solver:
+```
+```
