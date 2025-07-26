@@ -838,32 +838,17 @@ v1.2
 v3.16.5
 ```
 
-## Collections
-A collection is a composite type that is made up of a mutable sequence of
-subcomponents that may be iterated over.  Each subcomponent is also considered a
-document.  This recursive nature of documents is what gives the Bali language
-its descriptive power.
->     $Collection:
->         Range
->         Items
->         Attributes
-
-⚠️  Unlike primitive types like elements and strings, each collection type is
-represented by a Go class in the abstract syntax tree (AST).  Nevertheless,
-each collection type maps directly to a corresponding collection type in the
-`go-component-framework` github project.
-
-Each collection is delimited by brackets and its subcomponents can either be
-listed inline (again with no commas) or with each subcomponent on a separate
-line.  If the subcomponents are on separate lines each subcomponent may
-include a trailing note.
-
-### Ranges
-A range collection specifies a sequence of primitive values by identifying the
-first and last values (i.e. the endpoints) in the range.  Like all collections
-the values in a range can be iterated over.
+## Ranges
+A range is an implicit sequence of primitive values designated by specifying the
+first and last values (i.e. the endpoints) in the range.  If the values in a
+range are discrete values then the range can be iterated over.
 >     $Range: Bra Primitive ".." Primitive Ket
->     
+
+### Bra-Kets
+⚠️  Each range is delimited by
+[bra-kets](https://en.wikipedia.org/wiki/Bra%E2%80%93ket_notation)—shamelessly
+stolen from QFT. The type of bracket on each end of the range determines whether
+or not that endpoint is included in the range.
 >     $Bra:
 >         "["
 >         "("
@@ -871,24 +856,27 @@ the values in a range can be iterated over.
 >     $Ket:
 >         "]"
 >         ")"
->     
->     $Primitive:
->         Element
->         String
 
-⚠️  Each range is delimited by
-[bra-kets](https://en.wikipedia.org/wiki/Bra%E2%80%93ket_notation)—shamelessly
-stolen from QFT. The type of bracket on each end of the range determines whether
-or not that endpoint is included in the range.
+The square and round brackets indicate inclusiveness as follows:
  * `(a..b)` - Neither endpoint is included.
  * `[a..b)` - Only the left endpoint is included.
  * `(a..b]` - Only the right endpoint is included.
  * `[a..b]` - Both endpoints are included.
 
-The primitive endpoint values are ordered and the first value must come before
-the last value when listed in order.
+### Primitives
+The primitive endpoint values are either elements or strings.  The endpoints
+are ordered such that the first value must come before the last value in their
+natural ordering.
+>     $Primitive:
+>         Element
+>         String
 
-Here are a some examples of range collections:
+There are three types of ranges:
+ * Intervals containing a finite number of discrete values.
+ * Spectrums containing an infinite number of discrete values.
+ * Continuums containing an infinite number of continuous values.
+
+Here are a some examples of ranges:
 ```
 [1..100]      ! All ordinal numbers in the range 1 to 100.
 
@@ -904,6 +892,25 @@ Here are a some examples of range collections:
 
 (-∞..+∞)      ! All real numbers.
 ```
+
+## Collections
+A collection is a composite type that is made up of a mutable sequence of
+subcomponents that may be iterated over.  Each subcomponent is also considered a
+document.  This recursive nature of documents is what gives the Bali language
+its descriptive power.
+>     $Collection:
+>         Items
+>         Attributes
+
+⚠️  Unlike primitive types like elements and strings, each collection type is
+represented by a Go class in the abstract syntax tree (AST).  Nevertheless,
+each collection type maps directly to a corresponding collection type in the
+`go-component-framework` github project.
+
+Each collection is delimited by brackets and its subcomponents can either be
+listed inline (again with no commas) or with each subcomponent on a separate
+line.  If the subcomponents are on separate lines each subcomponent may
+include a trailing note.
 
 ### Items
 An item collection is a sequence of entities.  Like all collections the entities
