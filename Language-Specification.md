@@ -16,6 +16,7 @@ component type along with some simple examples.
  * [Documents](#documents)
  * [Elements](#elements)
  * [Strings](#strings)
+ * [Ranges](#ranges)
  * [Collections](#collections)
  * [Procedures](#procedures)
  * [Expressions](#expressions)
