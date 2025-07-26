@@ -80,6 +80,7 @@ components are used to build up a document.
 >     $Component:
 >         Element
 >         String
+>         Range
 >         Collection
 >         Procedure
 
@@ -89,7 +90,7 @@ optional note.
 ### Parameters
 Parameters provide meta-information about a component.  In other programming
 languages this is often referred to as parameterized types or "generics".
->     $Parameters: "(" Association* ")"
+>     $Parameters: "(" Association+ ")"
 >     
 >     $Association: Primitive ":" Document
 >     
@@ -97,8 +98,11 @@ languages this is often referred to as parameterized types or "generics".
 >         Element
 >         String
 
-The "Hercule Poirot" example document shown earlier defines a collection of
-attributes and a parameterized type.
+⚠️  Notice that a sequence of parameters requires at least one key-value
+association.
+
+The "Hercule Poirot" example document shown earlier and again below defines a
+collection of attributes with a parameterized type.
 ```
 [
     $firstName: "Hercule"
@@ -957,6 +961,9 @@ collections the attributes in an attribute collection can be iterated over.
 An association maintains a binding between an immutable primitive key and a
 mutable document value.
 
+⚠️  Notice that a collection of attributes requires at least one key-value
+association.
+
 Here are a few examples of attribute collections:
 ```
 [$foo: 1 $bar: 2]  ! This is an inline attribute collection.
@@ -967,8 +974,6 @@ Here are a few examples of attribute collections:
     "e": e
     "ordinals": [0..)
 ]  ! This is a multiline attribute collection.
-
-[:]  ! This is an empty attribute collection.
 ```
 
 Again trailing notes are demonstrated.
