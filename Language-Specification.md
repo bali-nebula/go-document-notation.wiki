@@ -876,10 +876,10 @@ natural ordering.
 >         Element
 >         String
 
-There are three types of ranges:
- * Intervals containing a finite number of discrete values.
- * Spectrums containing an infinite number of discrete values.
- * Continuums containing an infinite number of continuous values.
+There are three types of ranges of primitive values:
+ * Intervals containing a finite number of discrete elements.
+ * Spectrums containing an infinite number of discrete strings.
+ * Continuums containing an infinite number of continuous elements.
 
 Here are a some examples of ranges:
 ```
