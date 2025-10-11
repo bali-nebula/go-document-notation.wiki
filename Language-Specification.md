@@ -1,7 +1,7 @@
 <img src="https://craterdog.com/images/CraterDog.png" width="50%">
 
 ## Overview
-Bali Document Notation™ (aka Bali) can be used to capture information about just
+Bali Document Notation™ (Bali) can be used to capture information about just
 about anything in a consistent, predictable way.  It has constructs that allow
 the capture of structural information as well as procedural information.  It is
 also high-level enough to be useful to both programmers and non-programmers
@@ -36,9 +36,9 @@ There are only a few notational conventions to be aware of when reading this
 document.
 
 All rule definitions and token regular expressions for the language grammar will
-be shown using _Crater Dog Syntax Notation™_ (aka "CDSN") in quoted blocks with
-a vertical line to the left of it like this:
->     $Document: Component Parameters? note?
+be shown using Crater Dog Syntax Notation™ (CDSN) in quoted blocks with a
+vertical line to the left of it like this:
+>     $Document: Annotation? Component
 
 There are three types of definitions to be aware of:
  * `MixedCase` - References a rule definition.
@@ -47,14 +47,14 @@ There are three types of definitions to be aware of:
 
 Also, the following expression fragments are intrinsic to CDSN:
  * `ANY` - Represents any unicode character except end-of-line.
- * `EOL` - Represents an end-of-line character.
  * `CONTROL` - Represents any control character.
  * `DIGIT` - Represents any unicode digit.
+ * `EOL` - Represents an end-of-line character.
  * `LOWER` - Represents any unicode lowercase character.
  * `UPPER` - Represents any unicode uppercase character.
 
 For a full description of CDSN click
-[here](https://github.com/craterdog/go-syntax-notation/blob/main/v7/syntax.cdsn).
+[here](https://github.com/craterdog/go-syntax-notation/wiki).
 
 All example components are either shown inline like `true`, or as a document
 like this:
@@ -75,46 +75,45 @@ use this same symbol throughout this document to highlight important notes.
 ## Documents
 Bali is a document-based language. Primitive components and collections of
 components are used to build up a document.
->     $Document: Component Parameters? note?
+>     $Document: Annotation? Component
 >     
->     $Component:
+>     $Component: Entity Parameterization?
+>     
+>     $Entity:
 >         Element
 >         String
 >         Range
 >         Collection
 >         Procedure
+>     
+>     $Parameterization: "(" Parameter+ ")"
 
-A document is made up of a—potentially parameterized—component followed by an
-optional note.
+A document consists of an optional annotation header followed by a component.  A
+component is made up of a—potentially parameterized—entity.
 
 ### Parameters
-Parameters provide meta-information about a component.  In other programming
-languages this is often referred to as parameterized types or "generics".
->     $Parameters: "(" Association+ ")"
->     
->     $Association: Primitive ":" Document
->     
->     $Primitive:
->         Element
->         String
+Parameters provide meta-information about an entity.  In other programming
+languages this is often referred to as "parameterized types" or "generics".
+>    $Parameter: symbol ":" Constraint
+>    
+>    $Constraint: Metadata Parameterization?
+>    
+>    $Metadata:
+>        Element
+>        String
+>        Range
 
-⚠️  Notice that a sequence of parameters requires at least one key-value
-association.
+⚠️  Notice that a sequence of parameters requires at least one parameter.
 
-The "Hercule Poirot" example document shown earlier and again below defines a
-collection of attributes with a parameterized type.
+The following simple example document shows a parameterized elemental entity:
 ```
-[
-    $firstName: "Hercule"
-    $lastName: "Poirot"
-    $born: <1861-02-25>
-    $died: <1946-08-12>  ! Spoiler Alert: It wasn't murder.
-]($type: <bali:/history/detectives/Headstones>)
+<1962-04-25T06:31>($timezone: "Mountain Standard Time")
 ```
 
-⚠️  Note that even though the "key" part of an association can be any primitive
-type, for a parameterized component it is almost always a symbol element type
-(prefixed with a "$" character).
+It consists of a moment in time—parameterized by a timezone:
+
+⚠️  The "key" part of a parameter must be a symbol—symbols begin with a "$".  The
+"value" part may be any type of metadata but in this case it is a quote.
 
 Once a document has been created it can then be formatted in a canonical way.
 
@@ -127,18 +126,27 @@ round-trip lifecycle.
 ⚠️  A document may contain any UTF-8 encoded character including emojis.
 
 Here are several more examples of documents with and without parameters and
-notes:
+annotations:
 ```
 "Derk Norton"
 
-12.95($currency: $USD)  ! Automatic withdrawal.
+! An automatic withdrawal.
+12.95($currency: $USD)
 
+!>
+    Unix time is currently defined as the number of non-leap seconds which have
+    passed since 00:00:00 UTC on Thursday, 1 January 1970, which is referred to
+    as the Unix epoch.
+      —https://en.wikipedia.org/wiki/Unix_time
+<!
 <1970-01-01T00:00:00.000>(
-    $country: $England
-    $city: $Greenwich
+    $country: "England"
+    $city: "London"
+    $borough: "Greenwich"
 )
 
-[1..∞)  ! The ordinal numbers.
+! The range of ordinal numbers.
+[1..∞)
 ```
 
 Parameters can be listed inline or on separate lines.  In either case, at least
@@ -146,7 +154,7 @@ one parameter is required for a parameterized component.
 
 ⚠️  Also note that commas are never used to separate parameters.
 
-Here are some example contexts:
+Here are some example parameterizations:
 ```
 ($units: $meters)
 
