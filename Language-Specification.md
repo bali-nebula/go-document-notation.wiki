@@ -64,7 +64,9 @@ like this:
     $lastName: "Poirot"
     $born: <1861-02-25>
     $died: <1946-08-12>  ! Spoiler Alert: It wasn't murder.
-]($type: <bali:/history/detectives/Headstones>)
+](
+    $type: bali/history/detectives/Headstones
+)
 ```
 
 The above example introduces the concept of an annotation. Annotations are
@@ -107,7 +109,9 @@ languages this is often referred to as "parameterized types" or "generics".
 
 The following simple example document shows a parameterized elemental entity:
 ```
-<1962-04-25T06:31>($timezone: "Mountain Standard Time")
+<1962-04-25T06:31>(
+    $timezone: "Mountain Standard Time"
+)
 ```
 
 It consists of a moment in time—parameterized by a timezone:
@@ -131,7 +135,9 @@ annotations:
 "Derk Norton"
 
 ! An automatic withdrawal.
-12.95($currency: $USD)
+12.95(
+    $currency: $USD
+)
 
 !>
     Unix time is currently defined as the number of non-leap seconds which have
@@ -156,11 +162,15 @@ one parameter is required for a parameterized component.
 
 Here are some example parameterizations:
 ```
-($units: $meters)
+(
+    $units: $meters
+)
 
-($type: /bali/types/collections/Set/v1(
-    $ValueType: /bali/types/elements/Symbol/v1
-))
+(
+    $type: /bali/types/collections/Set/v1(
+        $ValueType: /bali/types/elements/Symbol/v1
+    )
+)
 
 (
     $type: /starbucks/types/Transaction/v2.3
@@ -172,8 +182,8 @@ Here are some example parameterizations:
 ```
 
 ⚠️  Notice that in the second example above, the set type is also parameterized
-with its value type.  This is fine since the "value" part of an association is
-any document.
+with its value type.  This is fine since the constraint part of a parameter also
+allows for parameterization.
 
 ## Elements
 An element is a primitive type that is both atomic and immutable.
@@ -199,7 +209,7 @@ An angle element is a token expression representing a mathematical angle
 measured in radians.
 >     $angle: '~' ('0' | AMPLITUDE)
 >     
->     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION? | TRANSCENDENTAL) EXPONENT?
+>     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION?) EXPONENT? | TRANSCENDENTAL
 >     
 >     $FRACTION: '.' BASE10+
 >     
@@ -207,24 +217,23 @@ measured in radians.
 >     
 >     $BASE10: ['0'..'9']
 >     
->     $TRANSCENDENTAL: "e" | "pi" | 'π' | "tau" | 'τ' | "phi" | 'φ'
->     
 >     $EXPONENT: 'E' SIGN? ORDINAL
 >     
 >     $SIGN: '+' | '-'
+>     
+>     $TRANSCENDENTAL: "e" | "pi" | 'π' | "tau" | 'τ' | "phi" | 'φ'
 
-Each angle begins with a "~" character followed by the value zero, or a real
-amplitude. If the value of the angle is outside the range `[0..τ)` in the
-real numbers range it will automatically be **renormalized** by the
-`go-component-framework` angle class to be in that range.
+Each angle begins with a "~" character followed by the value zero, or a positive
+real magnitude. If the value of the angle is outside the range `[0..τ)` in the
+real number range it will automatically be _renormalized_ to be in that range.
 
 ⚠️  The constant τ is equal to 2π. If this constant looks foreign (Greek) to
-you refer to the [Tau Manifesto](https://tauday.com/tau-manifesto) for a fun
+you, refer to the [Tau Manifesto](https://tauday.com/tau-manifesto) for a fun
 and thought provoking read.
 
 If you are unfamiliar with range notation (i.e. `[0..τ)`) see the section
 on [ranges](#ranges) for a descriptions of what they are and what the round
-and square brackets shown in the normalization range mean.
+and square brackets shown in the range mean.
 
 Here are several examples of angles:
 ```
@@ -237,7 +246,7 @@ Here are several examples of angles:
 ~τ  ! This is equivalent to ~tau
 ```
 
-The last two examples would have the same value of zero due to the
+The last two examples would have the same magnitude of zero due to the
 renormalization process.
 
 ### Booleans
@@ -321,9 +330,9 @@ without requiring any escape sequences.
 
 ### Moments
 A moment element on the other hand is a token expression that represents a
-particular moment in time with respect to Greenwich, England (i.e. UTC). It can
-be parameterized to refer to a different location by appending the appropriate
-context.
+particular moment in time with respect to Universal Coordinated Time (UTC). It
+can be parameterized to refer to a different timezone by appending the
+appropriate parameterized location information.
 >     $moment: '<' SIGN? YEAR ('-' MONTH ('-' DAY ('T' HOUR (':' MINUTE (':' SECOND FRACTION?)?)?)?)?)? '>'
 >     
 >     $SIGN: '+' | '-'
@@ -370,7 +379,7 @@ other numbers map somewhere onto the surface of the sphere.
 >     
 >     $number: POLAR | RECTANGULAR | IMAGINARY | REAL
 >     
->     $POLAR: AMPLITUDE "e^" ('~' ('0' | AMPLITUDE))? 'i'
+>     $POLAR: AMPLITUDE "e^~" AMPLITUDE 'i'
 >     
 >     $RECTANGULAR: SIGN? AMPLITUDE SIGN AMPLITUDE 'i'
 >     
@@ -382,7 +391,7 @@ other numbers map somewhere onto the surface of the sphere.
 >     
 >     $SIGN: '+' | '-'
 >     
->     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION? | TRANSCENDENTAL) EXPONENT?
+>     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION?) EXPONENT? | TRANSCENDENTAL
 >     
 >     $FRACTION: '.' BASE10+
 >     
@@ -404,14 +413,14 @@ each have their own representation.
 
 A complex number in rectangular form consists of a real floating point value
 and an imaginary floating point value. A complex number in polar form consists
-of an unsigned real amplitude and an imaginary phase in the range `[~0..~τ)`.
+of a positive real magnitude and an imaginary angle in the range `[~0..~τ)`.
 
 ⚠️  Using the Riemann sphere makes our number system just about as mathematically
 complete as is known to be possible. The mapping removes many of the
 idiosyncrasies associated with the "normal" complex plane. This simplifies most
 of the mathematical operations involving zero and infinity:
 ```
-z + 0 = 0
+z + 0 = z
 z + ∞ = ∞
 
 z - ∞ = ∞  ! z ≠ ∞
@@ -426,11 +435,8 @@ z / 0 = ∞  ! z ≠ 0
 z / ∞ = 0  ! z ≠ ∞
 ∞ / z = ∞  ! z ≠ ∞
 
-z ^ 0 = 1  ! By definition.
+z ^ 0 = 1  ! z ≠ 0
 0 ^ z = 0  ! z ≠ 0
-
-1 ^ z = 1
-z ^ 1 = z
 
 z ^ ∞ = ∞  ! z ≠ 0
 ∞ ^ z = ∞  ! z ≠ 0
@@ -438,13 +444,12 @@ z ^ ∞ = ∞  ! z ≠ 0
 
 And only leaves the following operations as `undefined`:
 ```
- ∞ - ∞ = undefined
- 0 * ∞ = undefined
- 0 / 0 = undefined
- ∞ / ∞ = undefined
- i ^ z = undefined  ! z ≠ 1
--1 ^ z = undefined  ! z ≠ 1
--i ^ z = undefined  ! z ≠ 1
+∞ - ∞ = undefined
+0 * ∞ = undefined
+0 / 0 = undefined
+∞ / ∞ = undefined
+0 ^ 0 = undefined
+∞ ^ 0 = undefined
 ```
 
 The resulting number system is easier to use for most applications. For
@@ -453,7 +458,7 @@ crutch that leads to misleading convergence information for oscillating
 functions. In the case of numerical analysis it is probably better to track
 the course of the function as it converges than to look at the final value.
 
-Here are a bunch of examples of numbers:
+Here are some examples of numbers:
 ```
 undefined
 
@@ -481,7 +486,7 @@ infinity
 
 1-1i
 
--3+4i        ! An example of rectangular form.
+-3+4i  ! An example of rectangular form.
 
 1.23E45e^~πi  ! An example of polar form.
 ```
@@ -502,7 +507,7 @@ a percentage using the standard notation.
 >     
 >     $SIGN: '+' | '-'
 >     
->     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION? | TRANSCENDENTAL) EXPONENT?
+>     $AMPLITUDE: ('0' FRACTION | ORDINAL FRACTION?) EXPONENT? | TRANSCENDENTAL
 >     
 >     $FRACTION: '.' BASE10+
 >     
@@ -590,6 +595,8 @@ Here are a few examples of resources:
 <mailto:craterdog@gmail.com>
 
 <bali:/types/collections/Set:v3>
+
+<nebula:/BDBK83JS4YDAZJKAT9D646Z3PAXY4SXJ:v1?SHA512=sA0XXuqmJesroK5py29GyuovYP2Zv9BoemeVFc2_rB9QNyBNrAIh23gCTYSh8kAidILEBOyPSW5bUOnZW-mMrQ>
 ```
 
 ### Symbols
@@ -640,12 +647,13 @@ more basic values that may be iterated over.
 >         version
 
 ⚠️  As with elements, each string type is represented as a Go `string` in the
-abstract syntax tree (AST).  Again, each string type maps directly to a
-corresponding string type in the `go-component-framework` github project.
+abstract syntax tree (AST).  Most string type map directly to a corresponding
+string type in the `go-component-framework` github project located
+[here](https://github.com/craterdog/go-component-framework/wiki).
 
 ### Binaries
 A binary string is a token expression that represents a sequence of bytes that
-have been encoded using base 64 encoding.
+has been encoded using base 64 encoding.
 >     $binary: "'>" (EOL (SPACE* BASE64{2..60} EOL)+ SPACE*)? "<'"
 >     
 >     $BASE64: ALPHANUMERIC | ['+' '/']
@@ -680,8 +688,9 @@ Here are several examples of binary strings:
 ```
 
 ### Bytecodes
-A bytecode string is a token expression that represents a sequence of assembly
-instructions that have been encoded using base 16 (hexadecimal) encoding.
+A bytecode string is a token expression that represents a sequence of 16 bit
+assembly instructions that have been encoded using base 16 (hexadecimal)
+encoding.
 >     $bytecode: "'>" EOL (SPACE* INSTRUCTION{1..12} EOL)+ SPACE* "<'"
 >     
 >     $INSTRUCTION: ':' BASE16{4}
@@ -691,12 +700,16 @@ instructions that have been encoded using base 16 (hexadecimal) encoding.
 >     $BASE10: ['0'..'9']
 
 The bytecode string type spans multiple lines and is formatted to 12 instruction
-indented blocks, each on their own line.  Unlike binary strings bytecode strings
-cannot be empty.  They must contain at least one instruction.  Each instruction
-begins with a colon.
+indented blocks per line.  Unlike binary strings, bytecode strings cannot be
+empty.  They must contain at least one instruction.  Each instruction begins
+with a colon.
 
-Here a couple examples of bytecode strings:
+Here a few examples of bytecode strings:
 ```
+'>
+    :0000
+<'
+
 '>
     :a1b2:c3d4:e5f6
 <'
@@ -708,23 +721,25 @@ Here a couple examples of bytecode strings:
 ```
 
 ### Names
-A name string is a token expression that represents a sequence of identifiers
+A name string is a token expression that represents a sequence of folders
 in a hierarchical name space.
->     $name: ('/' identifier)+
+>     $name: ('/' FOLDER)+
 >     
->     $identifier: LETTER (LETTER | DIGIT | '-')*
+>     $FOLDER: ALPHANUMERIC (('-' | '.')? ALPHANUMERIC)+
 >     
->     $LETTER: LOWER | UPPER
+>     $ALPHANUMERIC: ALPHA | BASE10
+>     
+>     $ALPHA: ['A'..'Z' 'a'..'z']
+>     
+>     $BASE10: ['0'..'9']
 
-Each name is a string of identifiers each beginning with a "/" character. Each
-identifier must begin with a letter and may be followed by additional letters
-and digits separated by optional dash characters.
+The folders in a name are separated by a "/" character.
 
 Here are a few examples of name strings:
 ```
 /bali
 
-/types/strings/Name
+/types/strings/Name/v1.2.3
 
 /acme/products/end-of-life/WizBang1000
 ```
@@ -747,7 +762,7 @@ Here is a simple example of a narrative string:
     Cascading Water
     Shimmering in the Moonlight
     Sweet Serenity
-        - Haiku by Derk Norton
+        - A Haiku by Derk Norton
 <"
 ```
 
