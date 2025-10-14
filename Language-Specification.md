@@ -899,6 +899,11 @@ There are three types of ranges of primitive values:
  * spectrums containing an infinite number of discrete strings;
  * and continuums containing an infinite number of continuous elements.
 
+⚠️  Unlike primitive types like elements and strings, a range type is represented
+by a Go class in the abstract syntax tree (AST).  Nevertheless, each range type
+maps directly to a corresponding range type in the `go-component-framework`
+github project.
+
 Here are a some examples of ranges:
 ```
 [1..100]      ! All ordinal numbers in the range 1 to 100.
@@ -918,30 +923,24 @@ Here are a some examples of ranges:
 
 ## Collections
 A collection is a composite type that is made up of a mutable sequence of
-subcomponents that may be iterated over.  Each subcomponent is also considered a
-document.  This recursive nature of documents is what gives the Bali language
-its descriptive power.
+subcomponents that may be iterated over.  Each subcomponent is also a component.
+This recursive nature of documents is what gives the Bali language its
+descriptive power.
 >     $Collection:
 >         Items
 >         Attributes
 
-⚠️  Unlike primitive types like elements and strings, each collection type is
-represented by a Go class in the abstract syntax tree (AST).  Nevertheless,
-each collection type maps directly to a corresponding collection type in the
-`go-component-framework` github project.
-
-A collection is delimited by brackets and each subcomponent is listed on a
+Collections are delimited by brackets and each subcomponent is listed on a
 separate line.  A subcomponents may include a trailing note.
 
 ### Items
-An item collection is a sequence of entities.  Like all collections the entities
-in an item collection can be iterated over.
->     $Items: "[" Entity* "]"
+Items define a sequence of objects.  As with all collection types items can be
+iterated over.
+>     $Items: "[" Object* "]"
 >     
->     $Entity: Document
+>     $Object: Component note?
 
-Each entity is simply a document, but since entities have slightly different
-formatting requirements they are considered different concepts.
+Each object is simply a component with an optional note appended.
 
 Here are a few examples of item collections:
 ```
@@ -996,6 +995,17 @@ Again trailing notes are demonstrated.
 
 ⚠️  Note that an empty attribute collection is represented as `[:]` rather than
 `[ ]` to distinguish it from an empty item collection.
+
+There are five common types of collections of subcomponents:
+ * catalogs that maintain a sortable sequence of key-value pair attributes;
+ * lists that maintain a sortable sequence of items;
+ * queues that maintain a first-in-first-out (FIFO) sequence of items;
+ * sets that maintain an ordered sequence of unique items;
+ * stacks that maintain a last-in-first-out (LIFO) sequence of items.
+
+⚠️  Similar to the range type, the collection type is represented by a Go class
+in the abstract syntax tree (AST).  Again, each collection type maps directly to
+a corresponding collection type in the `go-component-framework` github project.
 
 ## Procedures
 A procedure is a composite type that is made up of a mutable sequence of
