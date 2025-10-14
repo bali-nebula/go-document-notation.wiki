@@ -934,13 +934,13 @@ Collections are delimited by brackets and each subcomponent is listed on a
 separate line.  A subcomponents may include a trailing note.
 
 ### Items
-Items define a sequence of objects.  As with all collection types items can be
+Items define a sequence of composites.  As with all collection types items can be
 iterated over.
->     $Items: "[" Object* "]"
+>     $Items: "[" Composite* "]"
 >     
->     $Object: Component note?
+>     $Composite: Component note?
 
-Each object is simply a component with an optional note appended.
+Each composite is simply a component with an optional note appended.
 
 Here are a few examples of item collections:
 ```
