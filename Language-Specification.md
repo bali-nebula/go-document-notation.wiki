@@ -155,10 +155,8 @@ annotations:
 [1..∞)
 ```
 
-Parameters can be listed inline or on separate lines.  In either case, at least
-one parameter is required for a parameterized component.
-
-⚠️  Also note that commas are never used to separate parameters.
+Each parameter is listed on a separate line.  At least one parameter is required
+for a parameterized component.
 
 Here are some example parameterizations:
 ```
@@ -594,8 +592,6 @@ Here are a few examples of resources:
 
 <mailto:craterdog@gmail.com>
 
-<bali:/types/collections/Set:v3>
-
 <nebula:/BDBK83JS4YDAZJKAT9D646Z3PAXY4SXJ:v1?SHA512=sA0XXuqmJesroK5py29GyuovYP2Zv9BoemeVFc2_rB9QNyBNrAIh23gCTYSh8kAidILEBOyPSW5bUOnZW-mMrQ>
 ```
 
@@ -647,7 +643,7 @@ more basic values that may be iterated over.
 >         version
 
 ⚠️  As with elements, each string type is represented as a Go `string` in the
-abstract syntax tree (AST).  Most string type map directly to a corresponding
+abstract syntax tree (AST).  Each string type maps directly to a corresponding
 string type in the `go-component-framework` github project located
 [here](https://github.com/craterdog/go-component-framework/wiki).
 
@@ -870,18 +866,17 @@ v3.16.5
 A range is an implicit sequence of primitive values designated by specifying the
 first and last values (i.e. the endpoints) in the range.  If the values in a
 range are discrete values then the range can be iterated over.
->     $Range: Bra Primitive ".." Primitive Ket
+>     $Range: Left Primitive ".." Primitive Right
 
-### Bra-Kets
-⚠️  Each range is delimited by
-[bra-kets](https://en.wikipedia.org/wiki/Bra%E2%80%93ket_notation)—shamelessly
-stolen from QFT. The type of bracket on each end of the range determines whether
-or not that endpoint is included in the range.
->     $Bra:
+### Brackets
+⚠️  Each range is delimited by square or round brackets.  The type of bracket on
+each end of the range determines whether or not that endpoint is included in the
+range.
+>     $Left:
 >         "["
 >         "("
 >     
->     $Ket:
+>     $Right:
 >         "]"
 >         ")"
 
@@ -900,9 +895,9 @@ natural ordering.
 >         String
 
 There are three types of ranges of primitive values:
- * Intervals containing a finite number of discrete elements.
- * Spectrums containing an infinite number of discrete strings.
- * Continuums containing an infinite number of continuous elements.
+ * intervals containing a finite number of discrete elements;
+ * spectrums containing an infinite number of discrete strings;
+ * and continuums containing an infinite number of continuous elements.
 
 Here are a some examples of ranges:
 ```
@@ -935,10 +930,8 @@ represented by a Go class in the abstract syntax tree (AST).  Nevertheless,
 each collection type maps directly to a corresponding collection type in the
 `go-component-framework` github project.
 
-Each collection is delimited by brackets and its subcomponents can either be
-listed inline (again with no commas) or with each subcomponent on a separate
-line.  If the subcomponents are on separate lines each subcomponent may
-include a trailing note.
+A collection is delimited by brackets and each subcomponent is listed on a
+separate line.  A subcomponents may include a trailing note.
 
 ### Items
 An item collection is a sequence of entities.  Like all collections the entities
