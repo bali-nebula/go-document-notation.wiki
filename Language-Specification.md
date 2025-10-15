@@ -65,7 +65,7 @@ like this:
     $born: <1861-02-25>
     $died: <1946-08-12>  ! Spoiler Alert: It wasn't murder.
 ](
-    $type: bali/history/detectives/Headstones
+    $type: /bali/history/detectives/Headstones
 )
 ```
 
@@ -1293,7 +1293,7 @@ A couple simple examples of this type of clause are as follows:
 ```
 return none  ! There was no result.
 
-return <bali:/types/strings/Binary:v1>
+return /bali/types/strings/Binary/v1
 ```
 
 ⚠️  Notice that the result in a return clause is not optional as in most
@@ -1411,7 +1411,7 @@ send [
         across the Bali Nebula™ so the order that they are received is
         meaningless, or at least "relative" according to Einstein.
     <"
-] to <bali:/FAQs>
+] to /bali/FAQs
 ```
 
 ### Retrieve Clauses
@@ -1435,7 +1435,7 @@ detail later in this document.
 
 An example of this clause type is as follows:
 ```
-retrieve $message from <bali:/acme/orders/new>
+retrieve $message from /bali/acme/orders/new
 ```
 
 ### Accept Clauses
@@ -1484,8 +1484,8 @@ An example of this clause type is as follows:
 ```
 publish [
     $type: $update
-    $before: <bali:/types/elements/Angle:v1>
-    $after: <bali:/types/elements/Angle:v1.1>
+    $before: /bali/types/elements/Angle/v1
+    $after: /bali/types/elements/Angle/v1.1
 ]
 ```
 
@@ -1520,11 +1520,11 @@ detail later in this document.
 
 Some examples of this clause type are as follows:
 ```
-checkout $draft from <bali:/acme/products/WizBang1000:v1.2>  ! Returns draft v1.3
+checkout $draft from /bali/acme/products/WizBang1000:v1.2>  ! Returns draft v1.3
 
-checkout $draft at level 1 from <bali:/acme/products/WizBang1000:v1.2>  ! Returns draft v2
+checkout $draft at level 1 from /bali/acme/products/WizBang1000:v1.2>  ! Returns draft v2
 
-checkout $draft at level 3 from <bali:/acme/products/WizBang1000:v1.2>  ! Returns draft v1.2.1
+checkout $draft at level 3 from /bali/acme/products/WizBang1000:v1.2>  ! Returns draft v1.2.1
 ```
 
 ⚠️  Notice that there is never a value of 0 in a version level.
@@ -1572,7 +1572,7 @@ signed document associated with a global citation expression.
 
 An example of this clause type is as follows:
 ```
-notarize report as <bali:/cool-things-R-us/reports/2020/Q3:v1.4>
+notarize report as /bali/cool-things-R-us/reports/2020/Q3:v1.4
 ```
 
 This concludes our discussion of the four main clause types within statements.
@@ -1696,7 +1696,7 @@ Here are a few examples of referent expressions:
 
 @<https://google.com>
 
-@<bali:/types/elements/Number:v1>
+@/bali/types/elements/Number:v1
 ```
 
 ### Complement Expressions
