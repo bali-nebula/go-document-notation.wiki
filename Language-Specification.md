@@ -1339,9 +1339,11 @@ A do clause tells the BVM to invoke a method.
 ⚠️  [Methods](#methods) and how they are invoked are covered in detail later in
 this document.
 
-An example of this clause type is as follows:
+An example of each type of method invocatoin is as follows:
 ```
-do service<~submitOrder(order)
+do list<-sortValues()  ! This is done synchronously.
+
+do service<~submitOrder(order)  ! This is done asynchronously.
 ```
 
 ### Let Clauses
