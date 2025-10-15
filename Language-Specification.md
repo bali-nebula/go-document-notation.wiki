@@ -1336,7 +1336,7 @@ Now we look at the action induction main clause types.
 A do clause tells the BVM to invoke a method.
 >     $DoClause: "do" Method
 
-⚠️  [Methods](#methods) and how they are invoked are covered in detail later in
+⚠️  [Methods](#method-expressions) and how they are invoked are covered in detail later in
 this document.
 
 An example of each type of method invocatoin is as follows:
