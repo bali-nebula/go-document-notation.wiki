@@ -1311,13 +1311,13 @@ follows:
 <"
 ```
 The value of the `guestName` variable will replace the `{guestName}`
-placeholder in the narrative template.
+procedure in the narrative template.
 
 ### Throw Clauses
-A throw clause tells the BVM to search the exception handler stack for the
-current statement and all calling statements for an exception clause that
-matches the type of the specified expression. If a matching exception clause is
-found the BVM transfers control to the first statement in that exception clause.
+A throw clause tells the BVM to search the exception handler stack for an
+exception clause pattern that matches the specified exception expression.  If a
+matching exception clause is found the BVM transfers control to the first
+statement in that exception clause.
 >     $ThrowClause: "throw" Exception
 >     
 >     $Exception: Expression
@@ -1333,21 +1333,17 @@ Now we look at the action induction main clause types.
 >         LetClause
 
 ### Do Clauses
-A do clause tells the BVM to invoke a function or a method on a value.
->     $DoClause: "do" Invocation
->     
->     $Invocation:
->         Function
->         Method
+A do clause tells the BVM to invoke a method.
+>     $DoClause: "do" Method
 
-⚠️  The possible invocation [expression](#expressions) types are defined in
-detail later in this document.
+⚠️  [Methods](#methods) and how they are invoked are covered in detail later in
+this document.
 
-Some examples of this clause type is as follows:
+An example of this clause type is as follows:
 ```
-do setAttribute(catalog, key, value)  ! Invoke an intrinsic function.
-do service<~submitOrder(order)  ! Invoke a method on an instance of a class.
+do service<~submitOrder(order)
 ```
+
 ### Let Clauses
 A let clause tells the BVM to evaluate an expression and assign the result to a
 recipient in various ways.
