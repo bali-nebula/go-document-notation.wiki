@@ -996,13 +996,14 @@ Again both types of trailing notes are demonstrated.
 There are five common types of collections of subcomponents:
  * catalogs that maintain a sortable sequence of key-value pair attributes;
  * lists that maintain a sortable sequence of items;
- * queues that maintain a first-in-first-out (FIFO) sequence of items;
+ * queues that maintain a shared first-in-first-out (FIFO) sequence of items;
  * sets that maintain an ordered sequence of unique items;
  * stacks that maintain a last-in-first-out (LIFO) sequence of items.
 
 ⚠️  Similar to the range type, the collection type is represented by a Go class
-in the abstract syntax tree (AST).  Again, each collection type maps directly to
-a corresponding collection type in the `go-component-framework` github project.
+in the abstract syntax tree (AST).  And again, each collection type maps
+directly to a corresponding collection type in the `go-component-framework`
+github project.
 
 ## Procedures
 A procedure is a composite type that is made up of a mutable sequence of
@@ -1013,7 +1014,8 @@ lines that may be iterated over.
 >         Annotation
 >         Statement
 
-A line is either an annotation describing the next line or a statement.
+A line is either an annotation describing the next line or an executable
+statement.
 
 Here are a few simple examples of procedures:
 ```
@@ -1036,7 +1038,7 @@ freeform context to a procedure.
 >     $note: "! " ~[CONTROL]*
 >     
 >     $comment: "!>" EOL (ANY | EOL)+ EOL SPACE* "<!"
->     
+>
 
 ⚠️  Note that unlike in most programming languages, annotations in the Bali
 language are **not** ignored by the parser and are included in the abstract
@@ -1054,13 +1056,13 @@ Here are a couple more examples of annotations:
 <!
 ```
 
-The text for a comment is indented to make it easier to spot between the two
+⚠️  The text for a comment is indented to make it easier to spot between the two
 delimiters.
 
 ### Statements
 Every statement consists of a main clause that defines the primary action to be
-performed and an optional (exception handling) on clause that attempts to handle
-any exceptions that are thrown while executing the main clause.
+performed plus an optional (exception handling) on clause that attempts to
+handle any exceptions that are thrown while executing the main clause.
 >     $Statement: MainClause OnClause?
 >     
 >     $OnClause: "on" Failure MatchingClause+
@@ -1074,13 +1076,14 @@ any exceptions that are thrown while executing the main clause.
 Each statement describes an action to be performed by the Bali Virtual Machine™
 (BVM), possibly conditionally.
 
-⚠️  Note, [expressions](#expressions) will be covered later in this document.  In
-the meantime,the four types of main clauses will be covered in the next few
-sections.
-
 An on clause provides at least one template pattern to compare the with the
 cause of the failure and an associated procedure to be executed if the pattern
 matches.
+
+⚠️  The on clause template expression may specify only some attributes of the
+exception to be matched.  This provides a lot of flexibility when grouping
+related exception types together.  Note, [expressions](#expressions) will be
+covered later in this document.
 
 An example of a statement showing each part is as follows:
 ```
@@ -1096,10 +1099,6 @@ if $success do {
     ! Handle anything else...
 }
 ```
-
-⚠️  An on clause template may specify only some attributes of the exception to
-be matched.  This provides a lot of flexibility when grouping related exception
-types together.
 
 There are four types of main clauses that can be included in a statement.
 >     $MainClause:
@@ -1120,10 +1119,10 @@ if $success do {
 let $item := iterator<-getNext()
 
 ! Message Handling
-post [$hello: "World"] to notifications
+send [$hello: "World"] to /bali/examples/greetings
 
 ! Repository Access
-notarize draft as contract
+notarize draft at /bali/examples/contract/v1.2.3
 ```
 
 ⚠️  Notice that flow control statements contain additional procedures making the
@@ -1162,13 +1161,7 @@ type of clause makes an else clause unnecessary.
 A select clause tells the BVM to evaluate the specified target expression and
 then execute the procedure associated with the first matching pattern expression
 in a sequence of one or more possible pattern expressions.
->     $SelectClause: "select" Target MatchingClause+
->     
->     $Target:
->         Function
->         Method
->         Subcomponent
->         Value
+>     $SelectClause: "select" Expression MatchingClause+
 >     
 >     $MatchingClause: "matching" Template "do" Procedure
 >     
@@ -1195,7 +1188,7 @@ select color matching $red do {
 
 In this example the value of the variable `color` is matched against three
 possible symbols (`$red`, `$green` and `$blue`). The last matching block will
-match `any` pattern and is like a `default` clause in most languages.
+match `any` pattern and is like a `default` case in most languages.
 
 ⚠️  A `select` clause can also be used to implement a typical multi-conditional
 if-then-else style statement as follows:
@@ -1393,17 +1386,17 @@ detail later in this document.
 
 Next we look at the message handling main clause types.
 >     $MessageHandling:
->         PostClause
+>         SendClause
 >         RetrieveClause
 >         AcceptClause
 >         RejectClause
 >         PublishClause
 
-### Post Clauses
-A post clause tells the BVM to evaluate an expression and post it as a message
+### Send Clauses
+A send clause tells the BVM to evaluate an expression and send it as a message
 to a shared message bag in the Bali Nebula™ referred to by another expression.
 Other processes can then retrieve the message from the same bag.
->     $PostClause: "post" Message "to" Bag
+>     $SendClause: "send" Message "to" Bag
 >     
 >     $Message: Expression
 >     
@@ -1411,7 +1404,7 @@ Other processes can then retrieve the message from the same bag.
 
 An example of this clause type is as follows:
 ```
-post [
+send [
     $question: "Why aren't the messages in message bags ordered?"
     $answer: ">
         The messages are received and stored by servers that are distributed
