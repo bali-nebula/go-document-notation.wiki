@@ -1385,7 +1385,7 @@ detail later in this document.
 Next we look at the message handling main clause types.
 >     $MessageHandling:
 >         SendClause
->         RetrieveClause
+>         ReceiveClause
 >         AcceptClause
 >         RejectClause
 >         PublishClause
@@ -1393,7 +1393,7 @@ Next we look at the message handling main clause types.
 ### Send Clauses
 A send clause tells the BVM to evaluate an expression and send it as a message
 to a shared message bag in the Bali Nebula™ referred to by another expression.
-Other processes can then retrieve the message from the same bag.
+Other processes can then receive the message from the same bag.
 >     $SendClause: "send" Message "to" Bag
 >     
 >     $Message: Expression
@@ -1412,13 +1412,13 @@ send [
 ] to /bali/FAQs
 ```
 
-### Retrieve Clauses
-A retrieve clause tells the BVM to evaluate an expression as a shared message
+### Receive Clauses
+A receive clause tells the BVM to evaluate an expression as a shared message
 bag in the Bali Nebula™ from which to select a random message to be leased to
 the calling process until the lease runs out or the calling process accepts or
 rejects the message.  This leasing model is derived from the
 [tuple space](https://en.wikipedia.org/wiki/Tuple_space) concept.
->     $RetrieveClause: "retrieve" Recipient "from" Bag
+>     $ReceiveClause: "receive" Recipient "from" Bag
 >    
 >     $Recipient:
 >         Variable
@@ -1433,12 +1433,12 @@ detail later in this document.
 
 An example of this clause type is as follows:
 ```
-retrieve $message from /bali/acme/orders/new
+receive $message from /bali/acme/orders/new
 ```
 
 ### Accept Clauses
 An accept clause tells the BVM that the calling process has has successfully
-handled a message it retrieved from a shared message bag in the Bali Nebula™.
+handled a message it received from a shared message bag in the Bali Nebula™.
 This causes the message to be removed permanently from the shared bag.
 >     $AcceptClause: "accept" Message
 >     
@@ -1446,7 +1446,7 @@ This causes the message to be removed permanently from the shared bag.
 
 ⚠️  If the message is accepted it is removed permanently from the message bag,
 otherwise the lease expires and the message is available to other processes that
-want to retrieve it.
+want to receive it.
 
 An example of this clause type is as follows:
 ```
@@ -1455,13 +1455,13 @@ accept message
 
 ### Reject Clauses
 A reject clause tells the BVM that the calling process was unable to handle a
-message it retrieved from a shared message bag in the Bali Nebula™.
+message it received from a shared message bag in the Bali Nebula™.
 >     $RejectClause: "reject" Message
 >     
 >     $Message: Expression
 
 ⚠️  If the message is rejected it is returned to the message bag, and is
-available to other processes that want to retrieve it.
+available to other processes that want to receive it.
 
 An example of this clause type is as follows:
 ```
