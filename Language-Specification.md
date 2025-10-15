@@ -934,17 +934,17 @@ Collections are delimited by brackets and each subcomponent is listed on a
 separate line.  A subcomponents may include a trailing note.
 
 ### Items
-Items define a sequence of composites.  As with all collection types items can be
-iterated over.
+A collection of items is a sequence of composite subcomponents.  As with all
+collection types the items can be iterated over.
 >     $Items: "[" Composite* "]"
 >     
 >     $Composite: Component note?
 
 Each composite is simply a component with an optional note appended.
 
-Here are a few examples of item collections:
+Here are a few examples of items in a collections:
 ```
-[$foo $bar $baz]  ! An inline item collection.
+["foo" "bar" "baz"]  ! An inline item collection.
 
 [
     $red
@@ -954,16 +954,16 @@ Here are a few examples of item collections:
     $blue
     $indigo  ! The forgotten color.
     $violet
-]  ! A multiline item collection.
+]  ! This is a multiline collection of items.
 
-[ ]  ! An empty item collection.
+[ ]  ! This is an empty collection of items.
 ```
 
-The examples demonstrate trailing notes on both an item and at the end of a
-collection.
+The examples demonstrate trailing notes on both an individual item and at the
+end of collections.
 
 ### Attributes
-An attribute collection is a sequence of key-value associations.  Like all
+A collection of attributes is a sequence of key-value associations.  Like all
 collections the attributes in an attribute collection can be iterated over.
 >     $Attributes: "[" Association+ "]"
 >     
@@ -974,7 +974,7 @@ collections the attributes in an attribute collection can be iterated over.
 >         String
 
 An association maintains a binding between an immutable primitive key and a
-mutable document value.
+mutable composite value.
 
 ⚠️  Notice that a collection of attributes requires at least one key-value
 association.
@@ -988,13 +988,10 @@ Here are a few examples of attribute collections:
     "phi": φ  ! The golden mean.
     "e": e
     "ordinals": [0..)
-]  ! This is a multiline attribute collection.
+]  ! This is a multiline collection of attributes.
 ```
 
-Again trailing notes are demonstrated.
-
-⚠️  Note that an empty attribute collection is represented as `[:]` rather than
-`[ ]` to distinguish it from an empty item collection.
+Again both types of trailing notes are demonstrated.
 
 There are five common types of collections of subcomponents:
  * catalogs that maintain a sortable sequence of key-value pair attributes;
