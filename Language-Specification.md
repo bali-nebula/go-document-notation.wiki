@@ -1069,14 +1069,12 @@ handle any exceptions that are thrown while executing the main clause.
 >     
 >     $Failure: symbol
 >     
->     $MatchingClause: "matching" Template "do" Procedure
->     
->     $Template: Expression
+>     $MatchingClause: "matching" Expression "do" Procedure
 
 Each statement describes an action to be performed by the Bali Virtual Machine™
 (BVM), possibly conditionally.
 
-An on clause provides at least one template pattern to compare the with the
+An on clause provides at least one template expression to compare the with the
 cause of the failure and an associated procedure to be executed if the pattern
 matches.
 
@@ -1142,10 +1140,8 @@ We begin with the flow control main clause types.
 
 ### If Clauses
 An if clause tells the BVM to execute the specified procedure if the specified
-boolean condition is true.
->     $IfClause: "if" Condition "do" Procedure
->     
->     $Condition: Expression
+boolean expression is true.
+>     $IfClause: "if" Expression "do" Procedure
 
 A simple example of this type of clause is as follows:
 ```
@@ -1163,9 +1159,7 @@ then execute the procedure associated with the first matching pattern expression
 in a sequence of one or more possible pattern expressions.
 >     $SelectClause: "select" Expression MatchingClause+
 >     
->     $MatchingClause: "matching" Template "do" Procedure
->     
->     $Template: Expression
+>     $MatchingClause: "matching" Expression "do" Procedure
 
 ⚠️  The possible target [expression](#expressions) types are defined in detail
 later in this document.
@@ -1209,10 +1203,8 @@ typical `else` part of an if-then-else statement.
 
 ### While Clauses
 A while clause tells the BVM to repeatedly execute the specified procedure
-while the specified boolean condition is true.
->     $WhileClause: "while" Condition "do" Procedure
->     
->     $Condition: Expression
+while the specified boolean expression is true.
+>     $WhileClause: "while" Expression "do" Procedure
 
 A simple example of this type of clause is as follows:
 ```
@@ -1223,12 +1215,10 @@ while size > capacity do {
 
 ### With Clauses
 A with clause tells the BVM to iterate through each value in the sequence
-represented by an expression and perform a procedure once for each value.
->     $WithClause: "with" "each" Variable "in" Sequence "do" Procedure
+expression and perform a procedure once for each value.
+>     $WithClause: "with" "each" Variable "in" Expression "do" Procedure
 >     
 >     $Variable: symbol
->     
->     $Sequence: Expression
 
 The value of each item from the sequence will be assigned to a variable for
 that item which can be then be referenced from within the procedure.
@@ -1283,11 +1273,9 @@ with each $value in set do {
 
 ### Return Clauses
 A return clause tells the BVM to return control back to the calling procedure
-with a expression as the result. The calling procedure will be the result of a
+with an expression as the result. The calling procedure will be the result of a
 method invocation.
->     $ReturnClause: "return" Result
->     
->     $Result: Expression
+>     $ReturnClause: "return" Expression
 
 A couple simple examples of this type of clause are as follows:
 ```
@@ -1318,9 +1306,7 @@ A throw clause tells the BVM to search the exception handler stack for an
 exception clause pattern that matches the specified exception expression.  If a
 matching exception clause is found the BVM transfers control to the first
 statement in that exception clause.
->     $ThrowClause: "throw" Exception
->     
->     $Exception: Expression
+>     $ThrowClause: "throw" Expression
 
 An example of this clause type is as follows:
 ```
@@ -1392,13 +1378,14 @@ Next we look at the message handling main clause types.
 
 ### Send Clauses
 A send clause tells the BVM to evaluate an expression and send it as a message
-to a shared message bag in the Bali Nebula™ referred to by another expression.
-Other processes can then receive the message from the same shared message bag.
->     $SendClause: "send" Message "to" Bag
+to a shared message bag in the Bali Nebula™ referred to by the location
+expression.  Other processes can then receive the message from the same shared
+message bag.
+>     $SendClause: "send" Message "to" Location
 >     
 >     $Message: Expression
 >     
->     $Bag: Expression
+>     $Location: Expression
 
 An example of this clause type is as follows:
 ```
@@ -1413,12 +1400,12 @@ send [
 ```
 
 ### Receive Clauses
-A receive clause tells the BVM to evaluate an expression as a shared message
-bag in the Bali Nebula™ from which to select a random message to be leased to
-the calling process until the lease runs out or the calling process accepts or
-rejects the message.  This leasing model is derived from the
+A receive clause tells the BVM to evaluate an expression as the location of a
+shared message bag in the Bali Nebula™ from which to select a random message to
+be leased to the calling process until the lease runs out or the calling process
+accepts or rejects the message.  This leasing model is derived from the
 [tuple space](https://en.wikipedia.org/wiki/Tuple_space) concept.
->     $ReceiveClause: "receive" Recipient "from" Bag
+>     $ReceiveClause: "receive" Recipient "from" Location
 >    
 >     $Recipient:
 >         Variable
@@ -1426,7 +1413,7 @@ rejects the message.  This leasing model is derived from the
 >     
 >     $Variable: symbol
 >     
->     $Bag: Expression
+>     $Location: Expression
 
 ⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
 detail later in this document.
@@ -1438,12 +1425,13 @@ receive $order from /acme/orders/new
 
 ### Accept Clauses
 An accept clause tells the BVM that the calling process has successfully handled
-a message it received the shared message bag in the Bali Nebula™.
->     $AcceptClause: "accept" Message "from" Bag
+a message it received the shared message bag at the specified location in the
+Bali Nebula™.
+>     $AcceptClause: "accept" Message "from" Location
 >     
 >     $Message: Expression
 >     
->     $Bag: Expression
+>     $Location: Expression
 
 ⚠️  If the message is accepted it is removed permanently from the shared message
 bag, otherwise when the lease expires the message is available to other
@@ -1456,12 +1444,13 @@ accept order
 
 ### Reject Clauses
 A reject clause tells the BVM that the calling process was unable to handle a
-message it received from a shared message bag in the Bali Nebula™.
->     $RejectClause: "reject" Message "from" Bag
+message it received from the shared message bag at the specified location in
+the Bali Nebula™.
+>     $RejectClause: "reject" Message "from" Location
 >     
 >     $Message: Expression
 >     
->     $Bag: Expression
+>     $Location: Expression
 
 ⚠️  If the message is rejected it is returned to the message bag, and is
 available to other processes that want to receive it.
@@ -1472,11 +1461,11 @@ reject request
 ```
 
 ### Publish Clauses
-A publish clause tells the BVM to evaluate an expression and publish it as a
-global event to the Bali Nebula™.
->     $PublishClause: "publish" Event
+A publish clause tells the BVM to evaluate a message expression and publish it
+as a global event to the Bali Nebula™.
+>     $PublishClause: "publish" Message
 >     
->     $Event: Expression
+>     $Message: Expression
 
 ⚠️  Other processes that are interested in that type of event will be notified
 asynchronously of its occurrence.
@@ -1533,12 +1522,16 @@ checkout $draft at level 3 from /acme/products/WizBang/v1.2  ! Returns draft v1.
 ### Save Clauses
 A save clause tells the BVM to evaluate an expression and save the resulting
 draft document in the Bali Nebula™. It returns a citation to the saved document
-which is assigned to the cited variable or attribute.
->     $SaveClause: "save" Draft "as" Cited
+which is assigned to the recipient variable or subcomponent.
+>     $SaveClause: "save" Draft "as" Recipient
 >     
 >     $Draft: Expression
 >     
->     $Cited: Expression
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Variable: symbol
 
 A couple of examples of this clause type are as follows:
 ```
@@ -1564,12 +1557,12 @@ discard citation  ! The citation was to a draft document in the repository.
 ### Notarize Clauses
 A notarize clause tells the BVM to evaluate an expression, digitally notarize
 the resulting draft document, and save it permanently in the Bali Nebula™ as a
-signed document associated with a global citation expression.
->     $NotarizeClause: "notarize" Draft "as" Cited
+signed document associated with a citaiton at the specified location.
+>     $NotarizeClause: "notarize" Draft "as" Location
 >     
 >     $Draft: Expression
 >     
->     $Cited: Expression
+>     $Location: Expression
 
 An example of this clause type is as follows:
 ```
