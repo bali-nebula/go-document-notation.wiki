@@ -1393,7 +1393,7 @@ Next we look at the message handling main clause types.
 ### Send Clauses
 A send clause tells the BVM to evaluate an expression and send it as a message
 to a shared message bag in the Bali Nebula™ referred to by another expression.
-Other processes can then receive the message from the same bag.
+Other processes can then receive the message from the same shared message bag.
 >     $SendClause: "send" Message "to" Bag
 >     
 >     $Message: Expression
@@ -1428,44 +1428,47 @@ rejects the message.  This leasing model is derived from the
 >     
 >     $Bag: Expression
 
-⚠️  A [subcomponent](#subcomponent-expressions) expression is defined in more
+⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
 detail later in this document.
 
 An example of this clause type is as follows:
 ```
-receive $message from /bali/acme/orders/new
+receive $order from /acme/orders/new
 ```
 
 ### Accept Clauses
-An accept clause tells the BVM that the calling process has has successfully
-handled a message it received from a shared message bag in the Bali Nebula™.
-This causes the message to be removed permanently from the shared bag.
->     $AcceptClause: "accept" Message
+An accept clause tells the BVM that the calling process has successfully handled
+a message it received the shared message bag in the Bali Nebula™.
+>     $AcceptClause: "accept" Message "from" Bag
 >     
 >     $Message: Expression
+>     
+>     $Bag: Expression
 
-⚠️  If the message is accepted it is removed permanently from the message bag,
-otherwise the lease expires and the message is available to other processes that
-want to receive it.
+⚠️  If the message is accepted it is removed permanently from the shared message
+bag, otherwise when the lease expires the message is available to other
+processes that want to receive it.
 
 An example of this clause type is as follows:
 ```
-accept message
+accept order
 ```
 
 ### Reject Clauses
 A reject clause tells the BVM that the calling process was unable to handle a
 message it received from a shared message bag in the Bali Nebula™.
->     $RejectClause: "reject" Message
+>     $RejectClause: "reject" Message "from" Bag
 >     
 >     $Message: Expression
+>     
+>     $Bag: Expression
 
 ⚠️  If the message is rejected it is returned to the message bag, and is
 available to other processes that want to receive it.
 
 An example of this clause type is as follows:
 ```
-reject messages[index]
+reject request
 ```
 
 ### Publish Clauses
@@ -1482,12 +1485,12 @@ An example of this clause type is as follows:
 ```
 publish [
     $type: $update
-    $before: /bali/types/elements/Angle/v1
-    $after: /bali/types/elements/Angle/v1.1
+    $before: /bali/types/elements/Angle/v1.2
+    $after: /bali/types/elements/Angle/v1.3
 ]
 ```
 
-And finally we look at the document repository access main clause types.
+And finally we look at the document repository access clause types.
 >     $RepositoryAccess:
 >         CheckoutClause
 >         SaveClause
@@ -1501,7 +1504,7 @@ document, and assign the draft version of the document to a recipient variable
 or attribute. An optional level can be included as a separate expression
 specifying which version level should be incremented.  If no level is specified
 the right-most version number is incremented.
->     $CheckoutClause: "checkout" Recipient AtLevel? "from" Cited
+>     $CheckoutClause: "checkout" Recipient AtLevel? "from" Location
 >    
 >     $Recipient:
 >         Variable
@@ -1511,18 +1514,18 @@ the right-most version number is incremented.
 >     
 >     $AtLevel: "at" "level" Expression
 >     
->     $Cited: Expression
+>     $Location: Expression
 
-⚠️  A [subcomponent](#subcomponent-expressions) expression is defined in more
+⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
 detail later in this document.
 
 Some examples of this clause type are as follows:
 ```
-checkout $draft from /bali/acme/products/WizBang1000:v1.2>  ! Returns draft v1.3
+checkout $draft from /acme/products/WizBang/v1.2  ! Returns draft v1.3
 
-checkout $draft at level 1 from /bali/acme/products/WizBang1000:v1.2>  ! Returns draft v2
+checkout $draft at level 1 from /acme/products/WizBang/v1.2  ! Returns draft v2
 
-checkout $draft at level 3 from /bali/acme/products/WizBang1000:v1.2>  ! Returns draft v1.2.1
+checkout $draft at level 3 from /acme/products/WizBang/v1.2  ! Returns draft v1.2.1
 ```
 
 ⚠️  Notice that there is never a value of 0 in a version level.
