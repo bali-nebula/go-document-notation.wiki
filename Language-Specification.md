@@ -1101,9 +1101,9 @@ if $success do {
 There are four types of main clauses that can be included in a statement.
 >     $MainClause:
 >         FlowControl
->         ActionInduction
 >         MessageHandling
 >         RepositoryAccess
+>         ActionInduction
 
 We will cover each type in the next sections of this document.  But for now,
 here are simple examples of statements showing each type of main clause:
@@ -1313,61 +1313,6 @@ An example of this clause type is as follows:
 throw typeException
 ```
 
-Now we look at the action induction main clause types.
->     $ActionInduction:
->         DoClause
->         LetClause
-
-### Do Clauses
-A do clause tells the BVM to invoke a method.
->     $DoClause: "do" Method
-
-⚠️  [Methods](#method-expressions) and how they are invoked are covered in detail later in
-this document.
-
-An example of each type of method invocatoin is as follows:
-```
-do list<-sortValues()  ! This is done synchronously.
-
-do service<~submitOrder(order)  ! This is done asynchronously.
-```
-
-### Let Clauses
-A let clause tells the BVM to evaluate an expression and assign the result to a
-recipient in various ways.
->     $LetClause: "let" Recipient Assignment Expression
->     
->     $Assignment:
->         ":="
->         "?="
->         "+="
->         "-="
->         "*="
->         "/="
->     
->     $Recipient:
->         Variable
->         Subcomponent
->     
->     $Variable: symbol
-
-Each assignment operator has different symantics associated with it:
- * `:=` The recipient is assigned the value of the expression.
- * `?=` The recipient is assigned the value of the expression if it doesn't already have a value.
- * `+=` The recipient is assigned the value of the recipient plus the expression.
- * `-=` The recipient is assigned the value of the recipient minus the expression.
- * `*=` The recipient is assigned the value of the recipient times the expression.
- * `/=` The recipient is assigned the value of the recipient divided by the expression.
-
-The symantics of the characters preceding the equals sign are consistent
-throughout Bali, A colon is always used for assignment, and the arithmetic
-operators are always used for arithmetic.
-
-The recipient of an assignment can be either the symbol for a variable or an
-indexed subcomponent within a named composite component.  A
-[subcomponent](#subcomponent-expressions) expression is defined in more
-detail later in this document.
-
 Next we look at the message handling main clause types.
 >     $MessageHandling:
 >         SendClause
@@ -1479,7 +1424,7 @@ publish [
 ]
 ```
 
-And finally we look at the document repository access clause types.
+And then we look at the document repository access clause types.
 >     $RepositoryAccess:
 >         CheckoutClause
 >         SaveClause
@@ -1568,6 +1513,61 @@ An example of this clause type is as follows:
 ```
 notarize report as /bali/cool-things-R-us/reports/2020/Q3:v1.4
 ```
+
+And finally, we look at the action induction main clause types.
+>     $ActionInduction:
+>         DoClause
+>         LetClause
+
+### Do Clauses
+A do clause tells the BVM to invoke a method.
+>     $DoClause: "do" Method
+
+⚠️  [Methods](#method-expressions) and how they are invoked are covered in detail later in
+this document.
+
+An example of each type of method invocatoin is as follows:
+```
+do list<-sortValues()  ! This is done synchronously.
+
+do service<~submitOrder(order)  ! This is done asynchronously.
+```
+
+### Let Clauses
+A let clause tells the BVM to evaluate an expression and assign the result to a
+recipient in various ways.
+>     $LetClause: "let" Recipient Assignment Expression
+>     
+>     $Assignment:
+>         ":="
+>         "?="
+>         "+="
+>         "-="
+>         "*="
+>         "/="
+>     
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Variable: symbol
+
+Each assignment operator has different symantics associated with it:
+ * `:=` The recipient is assigned the value of the expression.
+ * `?=` The recipient is assigned the value of the expression if it doesn't already have a value.
+ * `+=` The recipient is assigned the value of the recipient plus the expression.
+ * `-=` The recipient is assigned the value of the recipient minus the expression.
+ * `*=` The recipient is assigned the value of the recipient times the expression.
+ * `/=` The recipient is assigned the value of the recipient divided by the expression.
+
+The symantics of the characters preceding the equals sign are consistent
+throughout Bali, A colon is always used for assignment, and the arithmetic
+operators are always used for arithmetic.
+
+The recipient of an assignment can be either the symbol for a variable or an
+indexed subcomponent within a named composite component.  A
+[subcomponent](#subcomponent-expressions) expression is defined in more
+detail later in this document.
 
 This concludes our discussion of the four main clause types within statements.
 Now it is finally time to look at expressions in general since they are
