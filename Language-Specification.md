@@ -1113,20 +1113,21 @@ if $success do {
     ! Do something fun...
 }
 
-! Action Induction
-let $item := iterator<-getNext()
-
 ! Message Handling
 send [$hello: "World"] to /bali/examples/greetings
 
 ! Repository Access
 notarize draft at /bali/examples/contract/v1.2.3
+
+! Action Induction
+let $item := iterator<-getNext()
 ```
 
 ⚠️  Notice that flow control statements contain additional procedures making the
 definition of a procedure recursive and providing the rich power expected of a
 procedural programming language.
 
+## Flow Control
 We begin with the flow control main clause types.
 >     $FlowControl:
 >         IfClause
@@ -1313,6 +1314,7 @@ An example of this clause type is as follows:
 throw typeException
 ```
 
+## Message Handling
 Next we look at the message handling main clause types.
 >     $MessageHandling:
 >         SendClause
@@ -1424,7 +1426,8 @@ publish [
 ]
 ```
 
-And then we look at the document repository access clause types.
+## Repository Access
+And then we look at the document repository access main clause types.
 >     $RepositoryAccess:
 >         CheckoutClause
 >         SaveClause
@@ -1514,6 +1517,7 @@ An example of this clause type is as follows:
 notarize report as /bali/cool-things-R-us/reports/2020/Q3:v1.4
 ```
 
+## Action Induction
 And finally, we look at the action induction main clause types.
 >     $ActionInduction:
 >         DoClause
