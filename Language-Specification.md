@@ -1429,10 +1429,80 @@ publish [
 ## Repository Access
 And then we look at the document repository access main clause types.
 >     $RepositoryAccess:
->         CheckoutClause
 >         SaveClause
+>         RetrieveClause
 >         DiscardClause
 >         NotarizeClause
+>         CheckoutClause
+
+### Save Clauses
+A save clause tells the BVM to evaluate an expression and save the resulting
+draft document in the Bali Nebula™. It returns a citation to the saved document
+which is assigned to a recipient variable or subcomponent of a component.
+>     $SaveClause: "save" Draft "as" Recipient
+>     
+>     $Draft: Expression
+>     
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Variable: symbol
+
+A couple of examples of this clause type are as follows:
+```
+save draft as $citation
+
+save drafts[current] as citations[current]
+```
+
+### Retrieve Clauses
+A retrieve clause tells the BVM to retrieve from the Bali Nebula™ either a draft
+specified by a citation or a document specified by a name and assign it to a
+recipient variable or subcomponent of a composite component.
+>     $RetrieveClause: "retrieve" Recipient "from" Location
+>     
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Location: Expression  ! A location is a global name or a citation.
+
+A couple examples of this clause type are as follows:
+```
+retrieve $draft from citation
+
+retrieve report from /bali/cool-things-R-us/reports/2020/Q3/v1.4
+```
+
+### Discard Clauses
+A discard clause tells the BVM to evaluate an expression and discard the draft
+document from the Bali Nebula™ associated with the resulting citation.
+>     $DiscardClause: "discard" Draft
+>     
+>     $Draft: Expression
+
+⚠️  Only draft documents can be discarded.
+
+An example of this clause type is as follows:
+```
+discard citation  ! The citation was to a draft document in the repository.
+```
+
+### Notarize Clauses
+A notarize clause tells the BVM to evaluate an expression, digitally notarize
+the resulting draft document, and save it permanently in the Bali Nebula™ as a
+signed document associated with a citaiton at the specified location.
+>     $NotarizeClause: "notarize" Draft "as" Location
+>     
+>     $Draft: Expression
+>     
+>     $Location: Expression
+
+An example of this clause type is as follows:
+```
+notarize report as /bali/cool-things-R-us/reports/2020/Q3/v1.4
+```
 
 ### Checkout Clauses
 A checkout clause tells the BVM to evaluate an expression for a citation to a
@@ -1466,56 +1536,6 @@ checkout $draft at level 3 from /acme/products/WizBang/v1.2  ! Returns draft v1.
 ```
 
 ⚠️  Notice that there is never a value of 0 in a version level.
-
-### Save Clauses
-A save clause tells the BVM to evaluate an expression and save the resulting
-draft document in the Bali Nebula™. It returns a citation to the saved document
-which is assigned to the recipient variable or subcomponent.
->     $SaveClause: "save" Draft "as" Recipient
->     
->     $Draft: Expression
->     
->     $Recipient:
->         Variable
->         Subcomponent
->     
->     $Variable: symbol
-
-A couple of examples of this clause type are as follows:
-```
-save draft as $citation
-
-save drafts[current] as citations[current]
-```
-
-### Discard Clauses
-A discard clause tells the BVM to evaluate an expression and discard the draft
-document from the Bali Nebula™ associated with the resulting citation.
->     $DiscardClause: "discard" Draft
->     
->     $Draft: Expression
-
-⚠️  Only draft documents can be discarded.
-
-An example of this clause type is as follows:
-```
-discard citation  ! The citation was to a draft document in the repository.
-```
-
-### Notarize Clauses
-A notarize clause tells the BVM to evaluate an expression, digitally notarize
-the resulting draft document, and save it permanently in the Bali Nebula™ as a
-signed document associated with a citaiton at the specified location.
->     $NotarizeClause: "notarize" Draft "as" Location
->     
->     $Draft: Expression
->     
->     $Location: Expression
-
-An example of this clause type is as follows:
-```
-notarize report as /bali/cool-things-R-us/reports/2020/Q3:v1.4
-```
 
 ## Action Induction
 And finally, we look at the action induction main clause types.
@@ -1694,7 +1714,7 @@ Here are a few examples of referent expressions:
 
 @<https://google.com>
 
-@/bali/types/elements/Number:v1
+@/bali/types/elements/Number/v1
 ```
 
 ### Complement Expressions
