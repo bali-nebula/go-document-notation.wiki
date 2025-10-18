@@ -1324,11 +1324,11 @@ A send clause tells the BVM to evaluate an expression and send it as a message
 to a shared message bag in the Bali Nebula™ referred to by the location
 expression.  Other processes can then receive the message from the same shared
 message bag.
->     $SendClause: "send" Message "to" Location
+>     $SendClause: "send" Message "to" Bag
 >     
 >     $Message: Expression
 >     
->     $Location: Expression  ! A location is the global name of a message bag.
+>     $Bag: Expression  ! The global name of the message bag.
 
 An example of this clause type is as follows:
 ```
@@ -1348,7 +1348,7 @@ shared message bag in the Bali Nebula™ from which to select a random message t
 be leased to the calling process until the lease runs out or the calling process
 accepts or rejects the message.  This leasing model is derived from the
 [tuple space](https://en.wikipedia.org/wiki/Tuple_space) concept.
->     $ReceiveClause: "receive" Recipient "from" Location
+>     $ReceiveClause: "receive" Recipient "from" Bag
 >    
 >     $Recipient:
 >         Variable
@@ -1356,7 +1356,7 @@ accepts or rejects the message.  This leasing model is derived from the
 >     
 >     $Variable: symbol
 >     
->     $Location: Expression  ! A location is the global name of a message bag.
+>     $Bag: Expression  ! The global name of the message bag.
 
 ⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
 detail later in this document.
@@ -1370,11 +1370,11 @@ receive $order from /acme/orders/new
 An accept clause tells the BVM that the calling process has successfully handled
 a message it received the shared message bag at the specified location in the
 Bali Nebula™.
->     $AcceptClause: "accept" Message "from" Location
+>     $AcceptClause: "accept" Message "from" Bag
 >     
 >     $Message: Expression
 >     
->     $Location: Expression  ! A location is the global name of a message bag.
+>     $Bag: Expression  ! The global name of the message bag.
 
 ⚠️  If the message is accepted it is removed permanently from the shared message
 bag, otherwise when the lease expires the message is available to other
@@ -1389,11 +1389,11 @@ accept order
 A reject clause tells the BVM that the calling process was unable to handle a
 message it received from the shared message bag at the specified location in
 the Bali Nebula™.
->     $RejectClause: "reject" Message "from" Location
+>     $RejectClause: "reject" Message "from" Bag
 >     
 >     $Message: Expression
 >     
->     $Location: Expression  ! A location is the global name of a message bag.
+>     $Bag: Expression  ! The global name of the message bag.
 
 ⚠️  If the message is rejected it is returned to the message bag, and is
 available to other processes that want to receive it.
