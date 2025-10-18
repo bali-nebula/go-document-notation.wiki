@@ -1348,7 +1348,7 @@ shared message bag in the Bali Nebula™ from which to select a random message t
 be leased to the calling process until the lease runs out or the calling process
 accepts or rejects the message.  This leasing model is derived from the
 [tuple space](https://en.wikipedia.org/wiki/Tuple_space) concept.
->     $ReceiveClause: "receive" Recipient "from" Bag
+>     $ReceiveClause: "receive" Recipient "from" Bag  ! Returns a message.
 >    
 >     $Recipient:
 >         Variable
@@ -1429,13 +1429,14 @@ And then we look at the document repository access main clause types.
 >         RetrieveClause
 >         DiscardClause
 >         NotarizeClause
+>         InspectClause
 >         CheckoutClause
 
 ### Save Clauses
 A save clause tells the BVM to evaluate an expression and save the resulting
 draft document in the Bali Nebula™. It returns a citation to the saved document
 which is assigned to a recipient variable or subcomponent of a component.
->     $SaveClause: "save" Draft "as" Recipient
+>     $SaveClause: "save" Draft "to" Recipient  ! The recipient receives a citation.
 >     
 >     $Draft: Expression
 >     
@@ -1447,28 +1448,26 @@ which is assigned to a recipient variable or subcomponent of a component.
 
 A couple of examples of this clause type are as follows:
 ```
-save draft as $citation
+save draft to $citation
 
-save drafts[current] as citations[current]
+save drafts[current] to citations[current]
 ```
 
 ### Retrieve Clauses
-A retrieve clause tells the BVM to retrieve from the Bali Nebula™ either a draft
-specified by a citation or a document specified by a name and assign it to a
-recipient variable or subcomponent of a composite component.
->     $RetrieveClause: "retrieve" Recipient "from" Location
+A retrieve clause tells the BVM to retrieve from the Bali Nebula™ a draft
+document specified by a citation and assign it to a recipient variable or
+subcomponent of a composite component.
+>     $RetrieveClause: "retrieve" Recipient "from" Citation
 >     
 >     $Recipient:
 >         Variable
 >         Subcomponent
 >     
->     $Location: Expression  ! A location is a global name or a citation.
+>     $Citation: Expression  ! A citation to a draft document.
 
-A couple examples of this clause type are as follows:
+An example of this clause type are as follows:
 ```
 retrieve $draft from citation
-
-retrieve report from /bali/cool-things-R-us/reports/2020/Q3/v1.4
 ```
 
 ### Discard Clauses
@@ -1493,11 +1492,28 @@ signed document associated with a citaiton at the specified location.
 >     
 >     $Draft: Expression
 >     
->     $Location: Expression
+>     $Location: Expression  ! The global name of a document.
 
 An example of this clause type is as follows:
 ```
 notarize report as /bali/cool-things-R-us/reports/2020/Q3/v1.4
+```
+
+### Inspect Clauses
+An inspect clause tells the BVM to retrieve from the Bali Nebula™ a document
+specified by a name and assign it to a recipient variable or subcomponent of a
+composite component.
+>     $InspectClause: "inspect" Recipient "at" Location
+>     
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Location: Expression  ! The global name of a document.
+
+An example of this clause type are as follows:
+```
+inspect report at /bali/cool-things-R-us/reports/2020/Q3/v1.4
 ```
 
 ### Checkout Clauses
@@ -1517,7 +1533,7 @@ the right-most version number is incremented.
 >     
 >     $AtLevel: "at" "level" Expression
 >     
->     $Location: Expression
+>     $Location: Expression  ! The global name of a document.
 
 ⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
 detail later in this document.
