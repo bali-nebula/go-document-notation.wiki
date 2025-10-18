@@ -1065,9 +1065,7 @@ performed plus an optional (exception handling) on clause that attempts to
 handle any exceptions that are thrown while executing the main clause.
 >     $Statement: MainClause OnClause?
 >     
->     $OnClause: "on" Failure MatchingClause+
->     
->     $Failure: symbol
+>     $OnClause: "on" symbol MatchingClause+
 >     
 >     $MatchingClause: "matching" Expression "do" Procedure
 
@@ -1075,8 +1073,8 @@ Each statement describes an action to be performed by the Bali Virtual Machine�
 (BVM), possibly conditionally.
 
 An on clause provides at least one template expression to compare the with the
-cause of the failure and an associated procedure to be executed if the pattern
-matches.
+cause of the exception assigned to the symbol and an associated procedure to be
+executed if the pattern matches.
 
 ⚠️  The on clause template expression may specify only some attributes of the
 exception to be matched.  This provides a lot of flexibility when grouping
@@ -1217,12 +1215,10 @@ while size > capacity do {
 ### With Clauses
 A with clause tells the BVM to iterate through each value in the sequence
 expression and perform a procedure once for each value.
->     $WithClause: "with" "each" Variable "in" Expression "do" Procedure
->     
->     $Variable: symbol
+>     $WithClause: "with" "each" symbol "in" Expression "do" Procedure
 
-The value of each item from the sequence will be assigned to a variable for
-that item which can be then be referenced from within the procedure.
+The value of each component from the sequence will be assigned to the symbol
+which can then be referenced from within the procedure.
 
 A simple example of this type of clause is as follows:
 ```
@@ -1332,7 +1328,7 @@ message bag.
 >     
 >     $Message: Expression
 >     
->     $Location: Expression
+>     $Location: Expression  ! A location is the global name of a message bag.
 
 An example of this clause type is as follows:
 ```
@@ -1360,7 +1356,7 @@ accepts or rejects the message.  This leasing model is derived from the
 >     
 >     $Variable: symbol
 >     
->     $Location: Expression
+>     $Location: Expression  ! A location is the global name of a message bag.
 
 ⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
 detail later in this document.
@@ -1378,7 +1374,7 @@ Bali Nebula™.
 >     
 >     $Message: Expression
 >     
->     $Location: Expression
+>     $Location: Expression  ! A location is the global name of a message bag.
 
 ⚠️  If the message is accepted it is removed permanently from the shared message
 bag, otherwise when the lease expires the message is available to other
@@ -1397,7 +1393,7 @@ the Bali Nebula™.
 >     
 >     $Message: Expression
 >     
->     $Location: Expression
+>     $Location: Expression  ! A location is the global name of a message bag.
 
 ⚠️  If the message is rejected it is returned to the message bag, and is
 available to other processes that want to receive it.
