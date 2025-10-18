@@ -1320,9 +1320,8 @@ Next we look at the message handling main clause types.
 >         PublishClause
 
 ### Send Clauses
-A send clause tells the BVM to evaluate an expression and send it as a message
-to a shared message bag in the Bali Nebula™ referred to by the location
-expression.  Other processes can then receive the message from the same shared
+A send clause tells the BVM to place a message into a named message bag in the
+Bali Nebula™.  Other processes can then receive the message from the same
 message bag.
 >     $SendClause: "send" Message "to" Bag
 >     
@@ -1343,10 +1342,11 @@ send [
 ```
 
 ### Receive Clauses
-A receive clause tells the BVM to evaluate an expression as the location of a
-shared message bag in the Bali Nebula™ from which to select a random message to
-be leased to the calling process until the lease runs out or the calling process
-accepts or rejects the message.  This leasing model is derived from the
+A receive clause tells the BVM to select a random message from a message bag in
+the Bali Nebula™ and assign it to a recipient variable or subcomponent of a
+composite component.  The message is leased to the calling process for
+processing until the lease runs out or the calling process accepts or rejects
+the message.  This leasing model is derived from the
 [tuple space](https://en.wikipedia.org/wiki/Tuple_space) concept.
 >     $ReceiveClause: "receive" Recipient "from" Bag  ! Returns a message.
 >    
@@ -1368,27 +1368,25 @@ receive $order from /acme/orders/new
 
 ### Accept Clauses
 An accept clause tells the BVM that the calling process has successfully handled
-a message it received the shared message bag at the specified location in the
-Bali Nebula™.
+a message it received from a named message bag in the Bali Nebula™.
 >     $AcceptClause: "accept" Message "from" Bag
 >     
 >     $Message: Expression
 >     
 >     $Bag: Expression  ! The global name of the message bag.
 
-⚠️  If the message is accepted it is removed permanently from the shared message
+⚠️  If a message is accepted it is removed permanently from the shared message
 bag, otherwise when the lease expires the message is available to other
 processes that want to receive it.
 
 An example of this clause type is as follows:
 ```
-accept order
+accept order from /acme/orders/new
 ```
 
 ### Reject Clauses
 A reject clause tells the BVM that the calling process was unable to handle a
-message it received from the shared message bag at the specified location in
-the Bali Nebula™.
+message it received from a named message bag in the Bali Nebula™.
 >     $RejectClause: "reject" Message "from" Bag
 >     
 >     $Message: Expression
@@ -1400,12 +1398,12 @@ available to other processes that want to receive it.
 
 An example of this clause type is as follows:
 ```
-reject request
+reject request from /acme/support
 ```
 
 ### Publish Clauses
-A publish clause tells the BVM to evaluate a message expression and publish it
-as a global event to the Bali Nebula™.
+A publish clause tells the BVM to publish a message as a global event to the
+Bali Nebula™.
 >     $PublishClause: "publish" Message
 >     
 >     $Message: Expression
@@ -1433,9 +1431,10 @@ And then we look at the document repository access main clause types.
 >         CheckoutClause
 
 ### Save Clauses
-A save clause tells the BVM to evaluate an expression and save the resulting
-draft document in the Bali Nebula™. It returns a citation to the saved document
-which is assigned to a recipient variable or subcomponent of a component.
+A save clause tells the BVM to save a draft document in the Bali Nebula™. It
+returns a citation to the saved document which is assigned to a recipient
+variable or subcomponent of a composite component and can later be used to
+retrieve the draft document.
 >     $SaveClause: "save" Draft "to" Recipient  ! The recipient receives a citation.
 >     
 >     $Draft: Expression
@@ -1454,28 +1453,30 @@ save drafts[current] to citations[current]
 ```
 
 ### Retrieve Clauses
-A retrieve clause tells the BVM to retrieve from the Bali Nebula™ a draft
-document specified by a citation and assign it to a recipient variable or
-subcomponent of a composite component.
+A retrieve clause tells the BVM to retrieve from the Bali Nebula™ the cited
+draft document and assign it to a recipient variable or subcomponent of a
+composite component.
 >     $RetrieveClause: "retrieve" Recipient "from" Citation
 >     
 >     $Recipient:
 >         Variable
 >         Subcomponent
 >     
+>     $Variable: symbol
+>     
 >     $Citation: Expression  ! A citation to a draft document.
 
-An example of this clause type are as follows:
+An example of this clause type is as follows:
 ```
 retrieve $draft from citation
 ```
 
 ### Discard Clauses
-A discard clause tells the BVM to evaluate an expression and discard the draft
-document from the Bali Nebula™ associated with the resulting citation.
->     $DiscardClause: "discard" Draft
+A discard clause tells the BVM to discard the cited draft document from the
+Bali Nebula™.  It can no longer be retrieved once it has been discarded.
+>     $DiscardClause: "discard" Citation
 >     
->     $Draft: Expression
+>     $Citation: Expression  ! A citation to a draft document.
 
 ⚠️  Only draft documents can be discarded.
 
@@ -1485,9 +1486,10 @@ discard citation  ! The citation was to a draft document in the repository.
 ```
 
 ### Notarize Clauses
-A notarize clause tells the BVM to evaluate an expression, digitally notarize
-the resulting draft document, and save it permanently in the Bali Nebula™ as a
-signed document associated with a citaiton at the specified location.
+A notarize clause tells the BVM to digitally notarize a draft document and save
+it permanently in the Bali Nebula™ as a notarized document associated with a
+named location.  The named location can later be used to inspect the notarized
+document.  The draft document will no longer be available to be retrieved.
 >     $NotarizeClause: "notarize" Draft "as" Location
 >     
 >     $Draft: Expression
@@ -1500,29 +1502,30 @@ notarize report as /bali/cool-things-R-us/reports/2020/Q3/v1.4
 ```
 
 ### Inspect Clauses
-An inspect clause tells the BVM to retrieve from the Bali Nebula™ a document
-specified by a name and assign it to a recipient variable or subcomponent of a
-composite component.
+An inspect clause tells the BVM to assign a copy of a named notarized document
+from the Bali Nebula™ to a recipient variable or subcomponent of a composite
+component.
 >     $InspectClause: "inspect" Recipient "at" Location
 >     
 >     $Recipient:
 >         Variable
 >         Subcomponent
 >     
+>     $Variable: symbol
+>     
 >     $Location: Expression  ! The global name of a document.
 
 An example of this clause type are as follows:
 ```
-inspect report at /bali/cool-things-R-us/reports/2020/Q3/v1.4
+inspect report$ at /bali/cool-things-R-us/reports/2020/Q3/v1.4
 ```
 
 ### Checkout Clauses
-A checkout clause tells the BVM to evaluate an expression for a citation to a
-signed document in the Bali Nebula™, checkout a new draft version of that
-document, and assign the draft version of the document to a recipient variable
-or attribute. An optional level can be included as a separate expression
-specifying which version level should be incremented.  If no level is specified
-the right-most version number is incremented.
+A checkout clause tells the BVM to checkout from the Bali Nebula™ a new draft
+copy of a notarized document at a named location.  The new draft will have a
+new version number based on the current version number.  An optional level may
+be included specifying which version level should be incremented.  If no level
+is specified the right-most version number is incremented.
 >     $CheckoutClause: "checkout" Recipient AtLevel? "from" Location
 >    
 >     $Recipient:
