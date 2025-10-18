@@ -1358,7 +1358,9 @@ the message.  This leasing model is derived from the
 >     
 >     $Bag: Expression  ! The global name of the message bag.
 
-⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
+⚠️  The recipient of an assignment can be either the symbol for a variable or an
+indexed subcomponent within a named composite component.  The
+[subcomponent](#subcomponent-expressions) expression is defined in more
 detail later in this document.
 
 An example of this clause type is as follows:
@@ -1538,9 +1540,6 @@ is specified the right-most version number is incremented.
 >     
 >     $Location: Expression  ! The global name of a document.
 
-⚠️  The [subcomponent](#subcomponent-expressions) expression is defined in more
-detail later in this document.
-
 Some examples of this clause type are as follows:
 ```
 checkout $draft from /acme/products/WizBang/v1.2  ! Returns draft v1.3
@@ -1559,13 +1558,13 @@ And finally, we look at the action induction main clause types.
 >         LetClause
 
 ### Do Clauses
-A do clause tells the BVM to invoke a method.
+A do clause tells the BVM to invoke a method on a component.
 >     $DoClause: "do" Method
 
-⚠️  [Methods](#method-expressions) and how they are invoked are covered in detail later in
-this document.
+⚠️  [Methods](#method-expressions) and how they are invoked are covered in
+detail later in this document.
 
-An example of each type of method invocatoin is as follows:
+An example of each type of method invocation is as follows:
 ```
 do list<-sortValues()  ! This is done synchronously.
 
@@ -1573,8 +1572,8 @@ do service<~submitOrder(order)  ! This is done asynchronously.
 ```
 
 ### Let Clauses
-A let clause tells the BVM to evaluate an expression and assign the result to a
-recipient in various ways.
+A let clause tells the BVM to assign the result of an expression to a recipient
+variable or subcomponent of a composite component in various ways.
 >     $LetClause: "let" Recipient Assignment Expression
 >     
 >     $Assignment:
@@ -1591,7 +1590,8 @@ recipient in various ways.
 >     
 >     $Variable: symbol
 
-Each assignment operator has different symantics associated with it:
+Each assignment operator has different semantics associated with it based on the
+leading character:
  * `:=` The recipient is assigned the value of the expression.
  * `?=` The recipient is assigned the value of the expression if it doesn't already have a value.
  * `+=` The recipient is assigned the value of the recipient plus the expression.
@@ -1599,14 +1599,9 @@ Each assignment operator has different symantics associated with it:
  * `*=` The recipient is assigned the value of the recipient times the expression.
  * `/=` The recipient is assigned the value of the recipient divided by the expression.
 
-The symantics of the characters preceding the equals sign are consistent
-throughout Bali, A colon is always used for assignment, and the arithmetic
-operators are always used for arithmetic.
-
-The recipient of an assignment can be either the symbol for a variable or an
-indexed subcomponent within a named composite component.  A
-[subcomponent](#subcomponent-expressions) expression is defined in more
-detail later in this document.
+The semantics of the characters preceding the equals sign are, in general,
+consistent throughout Bali, A colon is always used for assignment, and the
+arithmetic operators are always used for arithmetic.
 
 This concludes our discussion of the four main clause types within statements.
 Now it is finally time to look at expressions in general since they are
@@ -1968,4 +1963,5 @@ Bali Document Language™.
 Putting all of these concepts together we demonstrate the implementation of the
 Towers of Hanoi puzzle solver:
 ```
+TBD...
 ```
