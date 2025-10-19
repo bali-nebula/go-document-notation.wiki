@@ -20,6 +20,7 @@ component type along with some simple examples.
  * [Collections](#collections)
  * [Procedures](#procedures)
  * [Expressions](#expressions)
+ * [Example](#example-program)
 
 ### Conventions
 We assume the following to be true:
