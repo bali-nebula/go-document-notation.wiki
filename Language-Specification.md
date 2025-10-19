@@ -1898,6 +1898,9 @@ performed on an expression subject.
 >         Arithmetic
 >         Lexical
 
+⚠️  Note that an expression may have no predicate at all and is only the result
+of the evaluated subject.
+
 ### Comparison
 There are several ways to compare two expressions using a comparison operator.
 >     $Comparison:
@@ -1925,15 +1928,19 @@ The standard logic operations are supported using boolean operators.
 >     $Boolean:
 >         "and"
 >         "san"
->         "ior"
->         "xor"
+>         "ior"  ! Inclusive OR
+>         "xor"  ! Exclusive OR
 
-Here are a few examples of the use of logical operators:
+Here are a few examples of the use of logical operators that show how
+the definitions of each operator are related:
 ```
 (a san b) = (a and not b)
 
 (a xor b) = (a san b) ior (b san a)
 ```
+
+⚠️  The addition of the "san" operator makes the construction of the full 16
+[truth functions](https://en.wikipedia.org/wiki/Truth_function#Table_of_binary_truth_functions) easier to implement.
 
 ### Arithmetic
 Numerical components can be manipulated using arithmetic operators.
@@ -1942,8 +1949,8 @@ Numerical components can be manipulated using arithmetic operators.
 >         "-"
 >         "*"
 >         "/"
->         "%"
->         "^"
+>         "%"  ! Remainder
+>         "^"  ! Power
 
 Here are a few examples of the use of arithmetic operators:
 ```
@@ -1966,7 +1973,7 @@ value % base
 Sequential components can be chained together to form longer sequences using a
 lexical operator.
 >     $Lexical:
->         "&"
+>         "&"  ! Concatenation
 
 Here are a few examples of the use of lexical operators:
 ```
