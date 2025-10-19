@@ -1360,7 +1360,7 @@ the message.  This leasing model is derived from the
 
 ⚠️  The recipient of an assignment can be either the symbol for a variable or an
 indexed subcomponent within a named composite component.  The
-[subcomponent](#subcomponent-expressions) expression is defined in more
+[subcomponent](#subcomponents) expression is defined in more
 detail later in this document.
 
 An example of this clause type is as follows:
@@ -1561,7 +1561,7 @@ And finally, we look at the action induction main clause types.
 A do clause tells the BVM to invoke a method on a component.
 >     $DoClause: "do" Method
 
-⚠️  [Methods](#method-expressions) and how they are invoked are covered in
+⚠️  [Methods](#methods) and how they are invoked are covered in
 detail later in this document.
 
 An example of each type of method invocation is as follows:
@@ -1610,14 +1610,25 @@ frequently referenced in the preceding sections.
 ## Expressions
 An expression is a fundamental building block for many types of statements.
 Each expression returns a value at run-time usually after completing some simple
-processing to determine the value.  An expression consists of a subject that is
-operated on by zero or more predicates.
+processing to determine the value.
 >     $Expression: Subject Predicate*
 
+An expression consists of a subject that is operated on by zero or more
+predicates.
+
+### Recursion
+As will be seen in subsequent sections of this document, both subjects and
+predicates may contain expressions themselves forming recursive relationships.
+This is fine as long as the contained expression is not the first token or rule
+in the subject (i.e. left-recursive).  Left recursion often shows some confusion
+in the language design and is not generally efficient—if at all possible—to
+implement.
+
+## Subjects
 We will cover the various types of subjects first and then look at the
-operations that can be performed on them.
+predicates that can operate on them.
 >     $Subject:
->         Document
+>         Component
 >         Subcomponent
 >         Precedence
 >         Referent
@@ -1628,14 +1639,14 @@ operations that can be performed on them.
 >         Method
 >         Value
 
-The definition of a [document](#documents) was at the top of our language
-specification so there is no need to go into the details of what a document is.
+The definition of a [component](#documents) is found at the beginning of our
+language specification so there is no need to go into the details of it here.
 We begin, therefore, with the definition of what a subcomponent is.
 
-### Subcomponent Expressions
+### Subcomponents
 Since components may be primitive or composite, we have the concept of a
 subcomponent that resides within a composite component.  The subcomponent is an
-item or an attribute within a collection component.
+indexed item or attribute within a collection component.
 >     $Subcomponent: identifier "[" Index+ "]"
 >     
 >     $Index:
@@ -1698,7 +1709,7 @@ of attribute within a named composite component. Also, when declaring the
 `$heroine` variable a symbol (with a "$") is used but when accessing its
 attributes an identifier (no "$") is used.
 
-### Precedence Expressions
+### Precedences
 When the default left-to-right precedence ordering and associativity of an
 expression is not what is required, an explicit precedence can be stated by
 embedding it in parentheses.
@@ -1713,10 +1724,18 @@ x * (y + z)
 z ^ (n + 1)
 ```
 
-### Referent Expressions
-When the result of an expression references something else, it can be
-dereferenced by prepending an "@" character to the expression.
->     $Referent: "@" Indirect
+### Referents
+When the result of an expression references something else—the referent, it
+can be dereferenced by prepending an "@" character to the expression.
+>     $Referent: "@" Reference
+>     
+>     $Reference:
+>         Component
+>         Subcomponent
+>         Referent
+>         Function
+>         Method
+>         Value
 
 Here are a few examples of referent expressions:
 ```
@@ -1727,12 +1746,20 @@ Here are a few examples of referent expressions:
 @/bali/types/elements/Number/v1
 ```
 
-### Complement Expressions
-The logical complement of an expression is supported using the logical
-complement operator.
+### Complements
+The logical complement of an expression is supported using the complement
+operator.
 >     $Complement: "not" Logical
-
-This operator results in a call to the intrinsic function `not(component)`.
+>     
+>     $Logical:
+>         Component
+>         Subcomponent
+>         Precedence
+>         Referent
+>         Complement
+>         Function
+>         Method
+>         Value
 
 Here are a few examples of complement expressions:
 ```
@@ -1743,7 +1770,9 @@ not aBoolean
 not aProbability
 ```
 
-### Inversion Expressions
+⚠️  Notice that the complement operator also works on probabilities.
+
+### Inversions
 The Bali language provides three different mathematical inversion operators.
 >     $Inversion: Inverse Numerical
 >     
@@ -1751,29 +1780,32 @@ The Bali language provides three different mathematical inversion operators.
 >         "-"
 >         "/"
 >         "*"
-
-Each operator results in a call to an intrinsic function:
- * `-` (additive) calls `negative(number)`
- * `/` (multiplicative) calls `reciprocal(number)`
- * `*` (complex) calls `conjugate(number)`
+>     
+>     $Numerical:
+>         Component
+>         Subcomponent
+>         Precedence
+>         Referent
+>         Inversion
+>         Magnitude
+>         Function
+>         Method
+>         Value
 
 Here are a few examples of inversion expressions:
 ```
 -x
 
-/50%      ! This results in 200%
+/50%     ! This results in 200%
 
 *(3+4i)  ! This results in 3-4i
 ```
 
-### Magnitude Expressions
+### Magnitudes
 The mathematical norm of a complex number is often known as its magnitude.  But
-magnitude can apply to the size of something like a string or sequence of
+magnitude can also apply to the size of something like a string or sequence of
 things.
 >     $Magnitude: "|" Expression "|"
-
-The magnitude expression results in a call to the intrinsic function
-`magnitude(component)`
 
 Here are a few examples of magnitude expressions:
 ```
@@ -1786,7 +1818,7 @@ Here are a few examples of magnitude expressions:
 |"Hello, 世界!"|  ! The result is 10 glyphs long.
 ```
 
-### Function Expressions
+### Functions
 A function expression results in a call to one of the intrinsic functions
 supported by the BVM.
 >     $Function: identifier "(" Argument* ")"
@@ -1812,14 +1844,14 @@ getItem(collection, index)
 setAttribute(collection, key, value)
 ```
 
-### Method Expressions
+### Methods
 A method expression invokes the procedure associated with the specified method
 defined in the class of the specified instance variable.
 >     $Method: identifier Invoke identifier "(" Argument* ")"
 >     
 >     $Invoke:
->         "<-"
->         "<~"
+>         "<-"  ! The method is invoked synchronously.
+>         "<~"  ! The method is invoked asynchronously.
 >     
 >     $Argument:
 >         Value
@@ -1831,17 +1863,29 @@ defined in the class of the specified instance variable.
 >         Element
 >         String
 
-⚠️  The procedure may be invoked synchronously ("<-") or asynchronously ("<~").
+⚠️  Notice that the procedure may be invoked synchronously ("<-") or
+asynchronously ("<~").
 
 Here are a few examples of method expressions:
 ```
 list<-sort()
 
-catalog<-containsKey($violet)
+catalog<-getValue($violet)
 
 queue<~close()
 ```
 
+The result of the method expression may be ignored using a [do clause](#do-clauses)
+or assigned to a recipient using a [let clause](#let-clauses):
+```
+do list<-sort()
+
+let $flower := catalog<-getValue($violet)
+
+do queue<~close()  ! The queue is closed asynchronously.
+```
+
+## Predicates
 Now we will cover the various types of predicate operations that can be
 performed on an expression subject.
 >     $Expression: Subject Predicate*
@@ -1849,41 +1893,40 @@ performed on an expression subject.
 >     $Predicate: Operation Expression
 >     
 >     $Operation:
->         LexicalOperator
->         LogicalOperator
->         ArithmeticOperator
->         ComparisonOperator
+>         Comparison
+>         Boolean
+>         Arithmetic
+>         Lexical
 
-### Lexical Operators
-Sequential components can be chained together to form longer sequences using a
-lexical operator.
->     $LexicalOperator:
->         "&"
+### Comparison
+There are several ways to compare two expressions using a comparison operator.
+>     $Comparison:
+>         "<"
+>         "="
+>         ">"
+>         "is"
+>         "matches"
 
-This operator results in a call to the intrinsic function `chain(first, second)`.
-
-Here are a few examples of the use of lexical operators:
+Here are a few examples of the use of comparison operators:
 ```
-firstName & lastName
+n < 0
 
-[1, 2, 3] & [4, 5, 6]
+size = 0
 
-existingCustomers & newCustomers
+angle > ~π
+
+@thisName is @thatName  ! The two names reference the same component.
+
+string matches pattern
 ```
 
-### Logical Operators
-The standard Boolean logic operations are supported using logical operators.
->     $LogicalOperator:
+### Boolean
+The standard logic operations are supported using boolean operators.
+>     $Boolean:
 >         "and"
 >         "san"
 >         "ior"
 >         "xor"
-
-Each operator results in a call to its corresponding intrinsic function:
- * `and` calls `and(first, second)`
- * `san` calls `san(first, second)`
- * `ior` calls `ior(first, second)`
- * `xor` calls `xor(first, second)`
 
 Here are a few examples of the use of logical operators:
 ```
@@ -1892,23 +1935,15 @@ Here are a few examples of the use of logical operators:
 (a xor b) = (a san b) ior (b san a)
 ```
 
-### Arithmetic Operators
+### Arithmetic
 Numerical components can be manipulated using arithmetic operators.
->     $ArithmeticOperator:
+>     $Arithmetic:
 >         "+"
 >         "-"
 >         "*"
 >         "/"
 >         "%"
 >         "^"
-
-Each operator results in a call to its corresponding intrinsic function:
- * `sum(first, second)`
- * `difference(first, second)`
- * `product(first, second)`
- * `quotient(dividend, divisor)`
- * `remainder(dividend, divisor)`
- * `power(base, exponent)`
 
 Here are a few examples of the use of arithmetic operators:
 ```
@@ -1927,33 +1962,19 @@ value % base
 2 ^ (n - 1)
 ```
 
-### Comparison Operators
-There are several ways to compare two expressions using a comparison operator.
->     $ComparisonOperator:
->         "<"
->         "="
->         ">"
->         "is"
->         "matches"
+### Lexical
+Sequential components can be chained together to form longer sequences using a
+lexical operator.
+>     $Lexical:
+>         "&"
 
-Each operator results in a call to its corresponding intrinsic function:
- * `<` calls `isLess(first, second)`
- * `=` calls `areEqual(first, second)`
- * `>` calls `isMore(first, second)`
- * `is` calls `areSame(first, second)`
- * `matches` calls `doesMatch(component, pattern)`
-
-Here are a few examples of the use of comparison operators:
+Here are a few examples of the use of lexical operators:
 ```
-n < 0
+firstName & lastName
 
-size = 0
+[1, 2, 3] & [4, 5, 6]
 
-angle > ~π
-
-@thisName is @thatName  ! The two names reference the same component.
-
-string matches pattern
+existingCustomers & newCustomers
 ```
 
 And that wraps up our discussion of all the language concept defined within the
