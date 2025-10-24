@@ -200,8 +200,8 @@ An element is a primitive type that is both atomic and immutable.
 
 ⚠️  While each element type is simply represented as a Go `string` in the abstract
 syntax tree (AST), each type maps directly to a corresponding element type in
-the `go-component-framework` github project located
-[here](https://github.com/craterdog/go-component-framework/wiki).
+the `go-bali-documents` github project located
+[here](https://github.com/bali-nebula/go-bali-documents/wiki).
 
 ### Angles
 An angle element is a token expression representing a mathematical angle
@@ -644,9 +644,9 @@ more basic values that may be iterated over.
 >         version
 
 ⚠️  As with elements, each string type is represented as a Go `string` in the
-abstract syntax tree (AST).  Each string type maps directly to a corresponding
-string type in the `go-component-framework` github project located
-[here](https://github.com/craterdog/go-component-framework/wiki).
+abstract syntax tree (AST).  However, each string type maps directly to a
+corresponding string type in the `go-bali-documents` github project located
+[here](https://github.com/bali-nebula/go-bali-documents/wiki).
 
 ### Binaries
 A binary string is a token expression that represents a sequence of bytes that
@@ -902,8 +902,8 @@ There are three types of ranges of primitive values:
 
 ⚠️  Unlike primitive types like elements and strings, a range type is represented
 by a Go class in the abstract syntax tree (AST).  Nevertheless, each range type
-maps directly to a corresponding range type in the `go-component-framework`
-github project.
+maps directly to a corresponding range type in the `go-bali-documents` github
+project located [here](https://github.com/bali-nebula/go-bali-documents/wiki).
 
 Here are a some examples of ranges:
 ```
@@ -1003,8 +1003,8 @@ There are five common types of collections of subcomponents:
 
 ⚠️  Similar to the range type, the collection type is represented by a Go class
 in the abstract syntax tree (AST).  And again, each collection type maps
-directly to a corresponding collection type in the `go-component-framework`
-github project.
+directly to a corresponding collection type in the `go-bali-documents` github
+project located [here](https://github.com/bali-nebula/go-bali-documents/wiki).
 
 ## Procedures
 A procedure is a composite type that is made up of a mutable sequence of
