@@ -198,10 +198,10 @@ An element is a primitive type that is both atomic and immutable.
 >         resource
 >         symbol
 
-⚠️  While each element type is simply represented as a Go `string` in the abstract
-syntax tree (AST), each type maps directly to a corresponding element type in
-the `go-bali-documents` github project located
-[here](https://github.com/bali-nebula/go-bali-documents/wiki).
+⚠️  While each element is simply represented as a Go `string` in the abstract
+syntax tree (AST), each sequence maps directly to a corresponding element in
+the `go-essential-primitives` github project located
+[here](https://github.com/craterdog/go-essential-primitives/wiki).
 
 ### Angles
 An angle element is a token expression representing a mathematical angle
@@ -631,7 +631,7 @@ $getValue
 ```
 
 ## Sequences
-A string is a primitive type that is immutable but is made up of a sequence of
+A sequence is a primitive string type that is immutable and is made up of
 more basic values that may be iterated over.
 >     Sequence:
 >         binary
@@ -643,10 +643,10 @@ more basic values that may be iterated over.
 >         tag
 >         version
 
-⚠️  As with elements, each string type is represented as a Go `string` in the
-abstract syntax tree (AST).  However, each string type maps directly to a
-corresponding string type in the `go-bali-documents` github project located
-[here](https://github.com/bali-nebula/go-bali-documents/wiki).
+⚠️  As with elements, each sequence is represented as a Go `string` in the
+abstract syntax tree (AST).  However, each sequence maps directly to a
+corresponding sequence in the `go-essential-primitives` github project located
+[here](https://github.com/craterdog/go-essential-primitives/wiki).
 
 ### Binaries
 A binary string is a token expression that represents a sequence of bytes that
@@ -900,10 +900,10 @@ There are three types of ranges of primitive values:
  * spectrums containing an infinite number of discrete sequences;
  * and continuums containing an infinite number of continuous elements.
 
-⚠️  Unlike primitive types like elements and sequences, a range type is represented
-by a Go class in the abstract syntax tree (AST).  Nevertheless, each range type
-maps directly to a corresponding range type in the `go-bali-documents` github
-project located [here](https://github.com/bali-nebula/go-bali-documents/wiki).
+⚠️  Unlike primitive types like elements and sequences, a range is represented
+by a Go class in the abstract syntax tree (AST).  Nevertheless, each range
+maps directly to a corresponding range in the `go-essential-composites` github
+project located [here](https://github.com/craterdog/go-essential-composites/wiki).
 
 Here are a some examples of ranges:
 ```
@@ -933,6 +933,11 @@ descriptive power.
 
 Collections are delimited by brackets and each subcomponent is listed on a
 separate line.  A subcomponents may include a trailing note.
+
+⚠️  As with ranges, each collection is represented by a Go class in the
+abstract syntax tree (AST).  Nevertheless, each collection maps directly to a
+corresponding collection in the `go-essential-composites` github
+project located [here](https://github.com/craterdog/go-essential-composites/wiki).
 
 ### Items
 A collection of items is a sequence of composite subcomponents.  As with all
@@ -1666,8 +1671,8 @@ contain at least one index.
 
 Index types differ depending on the type of composite component to which the
 index is referring:
- * For a string, range or collection of items, the index must be an ordinal
- number in the range `[1..size]` for the size of the string, range or
+ * For a sequence, range or collection of items, the index must be an ordinal
+ number in the range `[1..size]` for the size of the sequence, range or
  collection of items.
  * For a collection of attributes, the index must be a primitive component
  type and must match one of the keys in the collection of attributes.
@@ -1804,8 +1809,8 @@ Here are a few examples of inversion expressions:
 
 ### Magnitudes
 The mathematical norm of a complex number is often known as its magnitude.  But
-magnitude can also apply to the size of something like a string or sequence of
-things.
+magnitude can also apply to the size of something like a sequence or collection
+of things.
 >     $Magnitude: "|" Expression "|"
 
 Here are a few examples of magnitude expressions:
