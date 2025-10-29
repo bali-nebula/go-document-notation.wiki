@@ -84,7 +84,7 @@ components are used to build up a document.
 >     
 >     $Entity:
 >         Element
->         String
+>         Sequence
 >         Range
 >         Collection
 >         Procedure
@@ -103,7 +103,7 @@ languages this is often referred to as "parameterized types" or "generics".
 >    
 >    $Metadata:
 >        Element
->        String
+>        Sequence
 >        Range
 
 ⚠️  Notice that a sequence of parameters requires at least one parameter.
@@ -633,7 +633,7 @@ $getValue
 ## Sequences
 A string is a primitive type that is immutable but is made up of a sequence of
 more basic values that may be iterated over.
->     String:
+>     Sequence:
 >         binary
 >         bytecode
 >         name
@@ -893,7 +893,7 @@ are ordered such that the first value must come before the last value in their
 natural ordering.
 >     $Primitive:
 >         Element
->         String
+>         Sequence
 
 There are three types of ranges of primitive values:
  * intervals containing a finite number of discrete elements;
@@ -972,7 +972,7 @@ collections the attributes in an attribute collection can be iterated over.
 >     
 >     $Primitive:
 >         Element
->         String
+>         Sequence
 
 An association maintains a binding between an immutable primitive key and a
 mutable composite value.
@@ -1658,7 +1658,7 @@ indexed item or attribute within a collection component.
 >     
 >     $Primitive:
 >         Element
->         String
+>         Sequence
 
 ⚠️  A sequence of index expressions is used to identify the location of a
 subcomponent within the composite component. The sequence of indices must
@@ -1832,7 +1832,7 @@ supported by the BVM.
 >     
 >     $Primitive:
 >         Element
->         String
+>         Sequence
 
 Here are a few examples of function expressions:
 ```
@@ -1862,7 +1862,7 @@ defined in the class of the specified instance variable.
 >     
 >     $Primitive:
 >         Element
->         String
+>         Sequence
 
 ⚠️  Notice that the procedure may be invoked synchronously ("<-") or
 asynchronously ("<~").
