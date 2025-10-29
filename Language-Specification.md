@@ -15,7 +15,7 @@ rules for each component type as well as an informal description of the
 component type along with some simple examples.
  * [Documents](#documents)
  * [Elements](#elements)
- * [Strings](#strings)
+ * [Sequences](#sequences)
  * [Ranges](#ranges)
  * [Collections](#collections)
  * [Procedures](#procedures)
@@ -630,7 +630,7 @@ $List
 $getValue
 ```
 
-## Strings
+## Sequences
 A string is a primitive type that is immutable but is made up of a sequence of
 more basic values that may be iterated over.
 >     String:
@@ -666,7 +666,7 @@ indented blocks, each on their own line.  We include—as part of the
 delimiters—angle brackets that point in the direction of the multiline binary
 string. This makes it easy to see the beginning and ending of the binary string.
 
-Here are several examples of binary strings:
+Here are several examples of binary sequences:
 ```
 '><'  ! An empty binary string (like the contents of an empty file).
 
@@ -697,11 +697,11 @@ encoding.
 >     $BASE10: ['0'..'9']
 
 The bytecode string type spans multiple lines and is formatted to 12 instruction
-indented blocks per line.  Unlike binary strings, bytecode strings cannot be
+indented blocks per line.  Unlike binary sequences, bytecode sequences cannot be
 empty.  They must contain at least one instruction.  Each instruction begins
 with a colon.
 
-Here a few examples of bytecode strings:
+Here a few examples of bytecode sequences:
 ```
 '>
     :0000
@@ -732,11 +732,11 @@ in a hierarchical name space.
 
 The folders in a name are separated by a "/" character.
 
-Here are a few examples of name strings:
+Here are a few examples of name sequences:
 ```
 /bali
 
-/types/strings/Name/v1.2.3
+/types/sequences/Name/v1.2.3
 
 /acme/products/end-of-life/WizBang1000
 ```
@@ -814,7 +814,7 @@ capturing information about things that don't take up more than one line.
 >     
 >     $BASE10: ['0'..'9']
 
-Here are a few examples of quote strings:
+Here are a few examples of quote sequences:
 ```
 ""  ! This is an empty quote.
 
@@ -854,7 +854,7 @@ numbers that specify the different version levels for the version string.
 zero.  What is the "zeroth" version of something anyway? It causes endless
 confusion so we don't support such a thing.
 
-Here are a few examples of version strings:
+Here are a few examples of version sequences:
 ```
 v1
 
@@ -888,7 +888,7 @@ The square and round brackets indicate inclusiveness as follows:
  * `[a..b]` - Both endpoints are included.
 
 ### Primitives
-The primitive endpoint values are either elements or strings.  The endpoints
+The primitive endpoint values are either elements or sequences.  The endpoints
 are ordered such that the first value must come before the last value in their
 natural ordering.
 >     $Primitive:
@@ -897,10 +897,10 @@ natural ordering.
 
 There are three types of ranges of primitive values:
  * intervals containing a finite number of discrete elements;
- * spectrums containing an infinite number of discrete strings;
+ * spectrums containing an infinite number of discrete sequences;
  * and continuums containing an infinite number of continuous elements.
 
-⚠️  Unlike primitive types like elements and strings, a range type is represented
+⚠️  Unlike primitive types like elements and sequences, a range type is represented
 by a Go class in the abstract syntax tree (AST).  Nevertheless, each range type
 maps directly to a corresponding range type in the `go-bali-documents` github
 project located [here](https://github.com/bali-nebula/go-bali-documents/wiki).
@@ -1279,7 +1279,7 @@ A couple simple examples of this type of clause are as follows:
 ```
 return none  ! There was no result.
 
-return /bali/types/strings/Binary/v1
+return /bali/types/sequences/Binary/v1
 ```
 
 ⚠️  Notice that the result in a return clause is not optional as in most
@@ -2025,7 +2025,7 @@ Towers of Hanoi puzzle solver:
                 $mediaType: "application/bsmd"
             )
             $type: /bali/collections/Catalog/v1(
-                $keyType: /bali/strings/Symbol/v1
+                $keyType: /bali/sequences/Symbol/v1
                 $valueType: /bali/collections/Stack/v1(
                     $itemType: /bali/elements/Number/v1(
                         $range: [1..10]
@@ -2042,7 +2042,7 @@ Towers of Hanoi puzzle solver:
                 $mediaType: "application/bsmd"
             )
             $type: /bali/collections/List/v1(
-                $itemType: /bali/strings/Text/v1
+                $itemType: /bali/sequences/Text/v1
             )
         ](
             $type: /bali/aspects/Attribute/v1
@@ -2081,7 +2081,7 @@ Towers of Hanoi puzzle solver:
                 $keyType: /bali/elements/Number/v1(
                     $range: [1..10]
                 )
-                $valueType: /bali/strings/Text/v1
+                $valueType: /bali/sequences/Text/v1
             )
         ](
             $type: /bali/aspects/Operation/v1
@@ -2112,7 +2112,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/strings/Text/v1
+                    $type: /bali/sequences/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2122,7 +2122,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/strings/Text/v1
+                    $type: /bali/sequences/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2132,7 +2132,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/strings/Text/v1
+                    $type: /bali/sequences/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2158,7 +2158,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/strings/Text/v1
+                    $type: /bali/sequences/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2168,7 +2168,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/strings/Text/v1
+                    $type: /bali/sequences/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2248,7 +2248,7 @@ Towers of Hanoi puzzle solver:
                 $result-1
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/strings/Symbol/v1
+                    $itemType: /bali/sequences/Symbol/v1
                 )
             )
             $messages: [
@@ -2260,7 +2260,7 @@ Towers of Hanoi puzzle solver:
                 $next
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/strings/Symbol/v1
+                    $itemType: /bali/sequences/Symbol/v1
                 )
             )
             $addresses: [
@@ -2276,7 +2276,7 @@ Towers of Hanoi puzzle solver:
                 "6.ReturnStatement": 105
             ](
                 $type: /bali/collections/Catalog/v1(
-                    $keyType: /bali/strings/Text/v1
+                    $keyType: /bali/sequences/Text/v1
                     $valueType: /bali/interfaces/Discrete/v1
                 )
             )
@@ -2312,7 +2312,7 @@ Towers of Hanoi puzzle solver:
                 $result-1
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/strings/Symbol/v1
+                    $itemType: /bali/sequences/Symbol/v1
                 )
             )
             $messages: [
@@ -2320,7 +2320,7 @@ Towers of Hanoi puzzle solver:
                 $moveTower
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/strings/Symbol/v1
+                    $itemType: /bali/sequences/Symbol/v1
                 )
             )
             $addresses: [
@@ -2332,7 +2332,7 @@ Towers of Hanoi puzzle solver:
                 "1.IfStatementDone": 40
             ](
                 $type: /bali/collections/Catalog/v1(
-                    $keyType: /bali/strings/Text/v1
+                    $keyType: /bali/sequences/Text/v1
                     $valueType: /bali/interfaces/Discrete/v1
                 )
             )
@@ -2366,7 +2366,7 @@ Towers of Hanoi puzzle solver:
                 $result-1
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/strings/Symbol/v1
+                    $itemType: /bali/sequences/Symbol/v1
                 )
             )
             $messages: [
@@ -2375,7 +2375,7 @@ Towers of Hanoi puzzle solver:
                 $removeItem
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/strings/Symbol/v1
+                    $itemType: /bali/sequences/Symbol/v1
                 )
             )
             $addresses: [
@@ -2384,7 +2384,7 @@ Towers of Hanoi puzzle solver:
                 "3.EvaluateStatement": 18
             ](
                 $type: /bali/collections/Catalog/v1(
-                    $keyType: /bali/strings/Text/v1
+                    $keyType: /bali/sequences/Text/v1
                     $valueType: /bali/interfaces/Discrete/v1
                 )
             )
