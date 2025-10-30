@@ -196,7 +196,6 @@ An element is a primitive type that is both atomic and immutable.
 >         percentage
 >         probability
 >         resource
->         symbol
 
 ⚠️  While each element is simply represented as a Go `string` in the abstract
 syntax tree (AST), each sequence maps directly to a corresponding element in
@@ -596,40 +595,6 @@ Here are a few examples of resources:
 <nebula:/BDBK83JS4YDAZJKAT9D646Z3PAXY4SXJ:v1?SHA512=sA0XXuqmJesroK5py29GyuovYP2Zv9BoemeVFc2_rB9QNyBNrAIh23gCTYSh8kAidILEBOyPSW5bUOnZW-mMrQ>
 ```
 
-### Symbols
-A symbol element is a token expression that represents the name of a local
-value.  The value associated with the symbol may be a variable, attribute,
-parameter or even a procedure.
->     $symbol: '$' identifier
->     
->     $identifier: LETTER (LETTER | DIGIT | '-')*
->     
->     $LETTER: LOWER | UPPER
-
-To refer to the value of the symbol rather than the symbol itself, simply use
-the identifier part of the symbol without the "$" prefix.
-
-A symbol is specified when a component value is being assigned to it, either
-in a `let` clause or in an explicit attribute or parameter declaration. The
-identifier for the symbol is then used when accessing the component value
-associated with it.
-
-⚠️  Most programming languages don't make the distinction between the name of a
-component and the value of the component, but by doing so, Bali allows symbols
-to be assigned as the value of other symbols which is very powerful for certain
-applications.
-
-Here are a few examples of symbols:
-```
-$index
-
-$x
-
-$List
-
-$getValue
-```
-
 ## Sequences
 A sequence is a primitive string type that is immutable and is made up of
 more basic values that may be iterated over.
@@ -640,6 +605,7 @@ more basic values that may be iterated over.
 >         narrative
 >         pattern
 >         quote
+>         symbol
 >         tag
 >         version
 
@@ -821,6 +787,40 @@ Here are a few examples of quote sequences:
 "To be, or not to be, that is the question..."
 
 "This quote contains an escaped \" character."
+```
+
+### Symbols
+A symbol string is a token expression that represents the name of a local
+value.  The value associated with the symbol may be a variable, attribute,
+parameter or even a procedure.
+>     $symbol: '$' identifier
+>     
+>     $identifier: LETTER (LETTER | DIGIT | '-')*
+>     
+>     $LETTER: LOWER | UPPER
+
+To refer to the value of the symbol rather than the symbol itself, simply use
+the identifier part of the symbol without the "$" prefix.
+
+A symbol is specified when a component value is being assigned to it, either
+in a `let` clause or in an explicit attribute or parameter declaration. The
+identifier for the symbol is then used when accessing the component value
+associated with it.
+
+⚠️  Most programming languages don't make the distinction between the name of a
+component and the value of the component, but by doing so, Bali allows symbols
+to be assigned as the value of other symbols which is very powerful for certain
+applications.
+
+Here are a few examples of symbols:
+```
+$index
+
+$x
+
+$List
+
+$getValue
 ```
 
 ### Tags
