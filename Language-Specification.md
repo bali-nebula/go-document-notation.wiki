@@ -39,7 +39,9 @@ document.
 All rule definitions and token regular expressions for the language grammar will
 be shown using Crater Dog Syntax Notation™ (CDSN) in quoted blocks with a
 vertical line to the left of it like this:
->     $Document: Annotation? Component
+>     $Document: Heading? Component
+>     
+>     $Heading: comment     
 
 There are three types of definitions to be aware of:
  * `MixedCase` - References a rule definition.
@@ -78,9 +80,11 @@ use this same symbol throughout this document to highlight important notes.
 ## Documents
 Bali is a document-based language. Primitive components and collections of
 components are used to build up a document.
->     $Document: Annotation? Component
+>     $Document: Heading? Component
 >     
->     $Component: Entity Parameterization?
+>     $Heading: comment     
+>     
+>     $Component: Entity Generics?
 >     
 >     $Entity:
 >         Element
@@ -89,9 +93,9 @@ components are used to build up a document.
 >         Collection
 >         Procedure
 >     
->     $Parameterization: "(" Parameter+ ")"
+>     $Generics: "(" Parameter+ ")"
 
-A document consists of an optional annotation header followed by a component.  A
+A document consists of an optional heading comment followed by a component.  A
 component is made up of a—potentially parameterized—entity.
 
 ### Parameters
@@ -99,7 +103,7 @@ Parameters provide meta-information about an entity.  In other programming
 languages this is often referred to as "parameterized types" or "generics".
 >    $Parameter: symbol ":" Constraint
 >    
->    $Constraint: Metadata Parameterization?
+>    $Constraint: Metadata Generics?
 >    
 >    $Metadata:
 >        Element
@@ -331,7 +335,7 @@ A moment element on the other hand is a token expression that represents a
 particular moment in time with respect to Universal Coordinated Time (UTC). It
 can be parameterized to refer to a different timezone by appending the
 appropriate parameterized location information.
->     $moment: '<' SIGN? YEAR ('-' MONTH ('-' DAY ('T' HOUR (':' MINUTE (':' SECOND FRACTION?)?)?)?)?)? '>'
+>     $moment: '<' SIGN? YEAR '-' MONTH '-' DAY ('T' HOUR (':' MINUTE (':' SECOND FRACTION?)?)?)? '>'
 >     
 >     $SIGN: '+' | '-'
 >     
@@ -360,9 +364,9 @@ followed by optional month, day, hour, minute, second and fraction of a second.
 
 Here are a few examples of moments:
 ```
-<1776>
-
 <2009-04-01>
+
+<1776-07-04T09:30>
 
 <-1-02-03T04:05:06.789>
 ```
@@ -940,11 +944,11 @@ corresponding collection in the `go-essential-composites` github
 project located [here](https://github.com/craterdog/go-essential-composites/wiki).
 
 ### Items
-A collection of items is a sequence of composite subcomponents.  As with all
+A collection of items is a sequence of possibly annotated content.  As with all
 collection types the items can be iterated over.
->     $Items: "[" Composite* "]"
+>     $Items: "[" Content* "]"
 >     
->     $Composite: Component note?
+>     $Content: Component note?
 
 Each composite is simply a component with an optional note appended.
 
@@ -973,14 +977,14 @@ A collection of attributes is a sequence of key-value associations.  Like all
 collections the attributes in an attribute collection can be iterated over.
 >     $Attributes: "[" Association+ "]"
 >     
->     $Association: Primitive ":" Document
+>     $Association: Primitive ":" Content
 >     
 >     $Primitive:
 >         Element
 >         Sequence
 
-An association maintains a binding between an immutable primitive key and a
-mutable composite value.
+An association maintains a binding between an immutable primitive key and
+mutable, possibly annotated content.
 
 ⚠️  Notice that a collection of attributes requires at least one key-value
 association.
@@ -1105,9 +1109,9 @@ if $success do {
 There are four types of main clauses that can be included in a statement.
 >     $MainClause:
 >         FlowControl
+>         LocalTransformation
 >         MessageHandling
 >         RepositoryAccess
->         ActionInduction
 
 We will cover each type in the next sections of this document.  But for now,
 here are simple examples of statements showing each type of main clause:
@@ -1117,14 +1121,16 @@ if $success do {
     ! Do something fun...
 }
 
+! Local Transformation
+define $pi as 3.1415
+assign $item := iterator<-getNext()
+invoke list<-SortValues()
+
 ! Message Handling
 send [$hello: "World"] to /bali/examples/greetings
 
 ! Repository Access
 notarize draft at /bali/examples/contract/v1.2.3
-
-! Action Induction
-let $item := iterator<-getNext()
 ```
 
 ⚠️  Notice that flow control statements contain additional procedures making the
@@ -1193,11 +1199,11 @@ match `any` pattern and is like a `default` case in most languages.
 if-then-else style statement as follows:
 ```
 select true matching size < 0 do {
-    let $relationship := "less than"
+    assign $relationship := "less than"
 } matching size = 0 do {
-    let $relationship := "equal to"
+    assign $relationship := "equal to"
 } matching any do {
-    let $relationship := "more than"
+    assign $relationship := "more than"
 }
 ```
 
@@ -1214,7 +1220,7 @@ while the specified boolean expression is true.
 A simple example of this type of clause is as follows:
 ```
 while size > capacity do {
-    let $capacity *= 2  ! Not enough room so double the capacity.
+    assign $capacity *= 2  ! Not enough room so double the capacity.
 }
 ```
 
@@ -1250,7 +1256,7 @@ starts the next iteration of the enclosing loop.
 A simple example of this type of clause is as follows:
 ```
 while iterator.hasNext() do {
-    let $value := iterator.getNext()
+    assign $value := iterator.getNext()
     if value = none {
         continue loop  ! Skip this one.
     }
@@ -1268,7 +1274,7 @@ A simple example of this type of clause is as follows:
 ```
 with each $value in set do {
     if value = candidate {
-        let $foundIt := true
+        assign $foundIt := true
         break loop  ! No need to keep looking.
     }
 }
@@ -1316,8 +1322,97 @@ An example of this clause type is as follows:
 throw typeException
 ```
 
+## Local Transformation
+Next we look at the ways transformations can be made locally.
+>     $LocalTransformation:
+>         DefineClause
+>         AssignClause
+>         InvokeClause
+
+### Define Clauses
+A define clause tells the BVM to define a local, method-scoped constant with
+the result of an expression.
+>     $DefineClause: "define" symbol "as" Expression
+
+⚠️  The local constant is managed as a read-only variable rather than a global,
+type-scoped constant.  Therefore it cannot be used as the recipient in a
+subsequent assign clause.
+
+A couple examples of define clauses are as follows:
+```
+define $pi as 3.141592
+
+define $phi as (1 + 5^(1/2))/2
+```
+
+### Assign Clauses
+A assign clause tells the BVM to assign the result of an expression to a recipient
+variable or subcomponent of a composite component in various ways.
+>     $AssignClause: "assign" Recipient Assignment Expression
+>     
+>     $Assignment:
+>         "?="
+>         ":="
+>         "+="
+>         "-="
+>         "*="
+>         "/="
+>         "&="
+>     
+>     $Recipient:
+>         Variable
+>         Subcomponent
+>     
+>     $Variable: symbol
+
+Each assignment operator has different semantics associated with it based on the
+leading character:
+ * `?=` The recipient is assigned the value of the expression if it doesn't already have a value.
+ * `:=` The recipient is assigned the value of the expression.
+ * `+=` The recipient is assigned the value of the recipient plus the expression.
+ * `-=` The recipient is assigned the value of the recipient minus the expression.
+ * `*=` The recipient is assigned the value of the recipient times the expression.
+ * `/=` The recipient is assigned the value of the recipient divided by the expression.
+ * `&=` The recipient is assigned the value of the recipient concatenated with
+   the expression.
+
+The semantics of the characters preceding the equals sign are, in general,
+consistent throughout Bali, A colon is always used for assignment, and the
+arithmetic operators are always used for arithmetic.
+
+An example of each type of assignment follows:
+```
+$foo := "bar"
+
+$capacity ?= default
+
+$index += 1
+
+$address -= 4
+
+$magnitude *= 10
+
+$evens /= 2
+
+$filename &= suffix
+```
+
+### Invoke Clauses
+An invoke clause tells the BVM to invoke a method on a component.
+>     $InvokeClause: "invoke" Method
+
+⚠️  [Methods](#methods) and how they are invoked are covered in
+detail later in this document.
+
+An example of each type of method invocation is as follows:
+```
+invoke list<-sortValues()  ! This is done synchronously.
+
+invoke service<~submitOrder(order)  ! This is done asynchronously.
+```
+
 ## Message Handling
-Next we look at the message handling main clause types.
+Now we look at the message handling main clause types.
 >     $MessageHandling:
 >         SendClause
 >         ReceiveClause
@@ -1429,7 +1524,7 @@ publish [
 ```
 
 ## Repository Access
-And then we look at the document repository access main clause types.
+And finally, we look at the document repository access main clause types.
 >     $RepositoryAccess:
 >         SaveClause
 >         RetrieveClause
@@ -1557,58 +1652,6 @@ checkout $draft at level 3 from /acme/products/WizBang/v1.2  ! Returns draft v1.
 
 ⚠️  Notice that there is never a value of 0 in a version level.
 
-## Action Induction
-And finally, we look at the action induction main clause types.
->     $ActionInduction:
->         DoClause
->         LetClause
-
-### Do Clauses
-A do clause tells the BVM to invoke a method on a component.
->     $DoClause: "do" Method
-
-⚠️  [Methods](#methods) and how they are invoked are covered in
-detail later in this document.
-
-An example of each type of method invocation is as follows:
-```
-do list<-sortValues()  ! This is done synchronously.
-
-do service<~submitOrder(order)  ! This is done asynchronously.
-```
-
-### Let Clauses
-A let clause tells the BVM to assign the result of an expression to a recipient
-variable or subcomponent of a composite component in various ways.
->     $LetClause: "let" Recipient Assignment Expression
->     
->     $Assignment:
->         ":="
->         "?="
->         "+="
->         "-="
->         "*="
->         "/="
->     
->     $Recipient:
->         Variable
->         Subcomponent
->     
->     $Variable: symbol
-
-Each assignment operator has different semantics associated with it based on the
-leading character:
- * `:=` The recipient is assigned the value of the expression.
- * `?=` The recipient is assigned the value of the expression if it doesn't already have a value.
- * `+=` The recipient is assigned the value of the recipient plus the expression.
- * `-=` The recipient is assigned the value of the recipient minus the expression.
- * `*=` The recipient is assigned the value of the recipient times the expression.
- * `/=` The recipient is assigned the value of the recipient divided by the expression.
-
-The semantics of the characters preceding the equals sign are, in general,
-consistent throughout Bali, A colon is always used for assignment, and the
-arithmetic operators are always used for arithmetic.
-
 This concludes our discussion of the four main clause types within statements.
 Now it is finally time to look at expressions in general since they are
 frequently referenced in the preceding sections.
@@ -1705,9 +1748,9 @@ $heroine: [
     ]
 ]
 
-let name := heroine[$lastName]
-let address := heroine[$address, 1]
-let county := heroine[$address, 2]
+assign name := heroine[$lastName]
+assign address := heroine[$address, 1]
+assign county := heroine[$address, 2]
 ```
 
 ⚠️  Notice that using a sequence of indices makes it possible to access any depth
@@ -1881,26 +1924,26 @@ catalog<-getValue($violet)
 queue<~close()
 ```
 
-The result of the method expression may be ignored using a [do clause](#do-clauses)
-or assigned to a recipient using a [let clause](#let-clauses):
+The result of the method expression may be ignored using a [invoke clause](#invoke-clauses)
+or assigned to a recipient using a [assign clause](#assign-clauses):
 ```
-do list<-sort()
+invoke list<-sort()
 
-let $flower := catalog<-getValue($violet)
+assign $flower := catalog<-getValue($violet)
 
-do queue<~close()  ! The queue is closed asynchronously.
+invoke queue<~close()  ! The queue is closed asynchronously.
 ```
 
 ## Predicates
 Now we will cover the various types of predicate operations that can be
-performed on an expression subject.
+performed on the subject of an expression.
 >     $Expression: Subject Predicate*
 >     
->     $Predicate: Operation Expression
+>     $Predicate: Operator Expression
 >     
->     $Operation:
+>     $Operator:
 >         Comparison
->         Boolean
+>         Logical
 >         Arithmetic
 >         Lexical
 
@@ -1929,9 +1972,9 @@ angle > ~π
 string matches pattern
 ```
 
-### Boolean
+### Logical
 The standard logic operations are supported using boolean operators.
->     $Boolean:
+>     $Logical:
 >         "and"
 >         "san"
 >         "ior"  ! Inclusive OR
@@ -2030,7 +2073,7 @@ Towers of Hanoi puzzle solver:
                 $mediaType: "application/bsmd"
             )
             $type: /bali/collections/Catalog/v1(
-                $keyType: /bali/sequences/Symbol/v1
+                $keyType: /bali/strings/Symbol/v1
                 $valueType: /bali/collections/Stack/v1(
                     $itemType: /bali/elements/Number/v1(
                         $range: [1..10]
@@ -2047,7 +2090,7 @@ Towers of Hanoi puzzle solver:
                 $mediaType: "application/bsmd"
             )
             $type: /bali/collections/List/v1(
-                $itemType: /bali/sequences/Text/v1
+                $itemType: /bali/strings/Text/v1
             )
         ](
             $type: /bali/aspects/Attribute/v1
@@ -2086,7 +2129,7 @@ Towers of Hanoi puzzle solver:
                 $keyType: /bali/elements/Number/v1(
                     $range: [1..10]
                 )
-                $valueType: /bali/sequences/Text/v1
+                $valueType: /bali/strings/Text/v1
             )
         ](
             $type: /bali/aspects/Operation/v1
@@ -2117,7 +2160,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/sequences/Text/v1
+                    $type: /bali/strings/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2127,7 +2170,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/sequences/Text/v1
+                    $type: /bali/strings/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2137,7 +2180,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/sequences/Text/v1
+                    $type: /bali/strings/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2163,7 +2206,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/sequences/Text/v1
+                    $type: /bali/strings/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2173,7 +2216,7 @@ Towers of Hanoi puzzle solver:
                     <"(
                         $mediaType: "application/bsmd"
                     )
-                    $type: /bali/sequences/Text/v1
+                    $type: /bali/strings/Text/v1
                 ](
                     $type: /bali/aspects/Parameter/v1
                 )
@@ -2194,7 +2237,8 @@ Towers of Hanoi puzzle solver:
     $methods: [
         $play: [
             $procedure: {
-                let target[$pegs] := [
+                define $numberOfPegs as 3
+                assign target[$pegs] := [
                     "peg A": [ ](
                         $type: /bali/collections/Stack/v1(
                             $itemType: /bali/elements/Number/v1(
@@ -2217,14 +2261,14 @@ Towers of Hanoi puzzle solver:
                         )
                     )
                 ]
-                let target[$steps] := [ ]
-                let $disks := range(numberOfDisks 1)
+                assign target[$steps] := [ ]
+                assign $disks := range(numberOfDisks 1)
                 with each $n in disks do {
-                    let $pegA := target[$pegs "peg A"]
-                    do pegA<-addItem(n)
+                    assign $pegA := target[$pegs "peg A"]
+                    invoke pegA<-addItem(n)
                 }
-                do target<-moveTower(numberOfDisks "peg A" "peg C" "peg B")
-                let $steps := target[$steps]
+                invoke target<-moveTower(numberOfDisks "peg A" "peg C" "peg B")
+                assign $steps := target[$steps]
                 return steps<-asCatalog()
             }
             $bytecode: '>
@@ -2253,7 +2297,7 @@ Towers of Hanoi puzzle solver:
                 $result-1
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/sequences/Symbol/v1
+                    $itemType: /bali/strings/Symbol/v1
                 )
             )
             $messages: [
@@ -2265,7 +2309,7 @@ Towers of Hanoi puzzle solver:
                 $next
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/sequences/Symbol/v1
+                    $itemType: /bali/strings/Symbol/v1
                 )
             )
             $addresses: [
@@ -2281,7 +2325,7 @@ Towers of Hanoi puzzle solver:
                 "6.ReturnStatement": 105
             ](
                 $type: /bali/collections/Catalog/v1(
-                    $keyType: /bali/sequences/Text/v1
+                    $keyType: /bali/strings/Text/v1
                     $valueType: /bali/interfaces/Discrete/v1
                 )
             )
@@ -2291,10 +2335,10 @@ Towers of Hanoi puzzle solver:
         $moveTower: [
             $procedure: {
                 if height do {
-                    let $height -= 1
-                    do target<-moveTower(height fromPeg withPeg toPeg)
-                    do target<-moveDisk(fromPeg toPeg)
-                    do target<-moveTower(height withPeg toPeg fromPeg)
+                    assign $height -= 1
+                    invoke target<-moveTower(height fromPeg withPeg toPeg)
+                    invoke target<-moveDisk(fromPeg toPeg)
+                    invoke target<-moveTower(height withPeg toPeg fromPeg)
                 }
             }
             $bytecode: '>
@@ -2317,7 +2361,7 @@ Towers of Hanoi puzzle solver:
                 $result-1
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/sequences/Symbol/v1
+                    $itemType: /bali/strings/Symbol/v1
                 )
             )
             $messages: [
@@ -2325,7 +2369,7 @@ Towers of Hanoi puzzle solver:
                 $moveTower
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/sequences/Symbol/v1
+                    $itemType: /bali/strings/Symbol/v1
                 )
             )
             $addresses: [
@@ -2337,7 +2381,7 @@ Towers of Hanoi puzzle solver:
                 "1.IfStatementDone": 40
             ](
                 $type: /bali/collections/Catalog/v1(
-                    $keyType: /bali/sequences/Text/v1
+                    $keyType: /bali/strings/Text/v1
                     $valueType: /bali/interfaces/Discrete/v1
                 )
             )
@@ -2346,12 +2390,12 @@ Towers of Hanoi puzzle solver:
         )
         $moveDisk: [
             $procedure: {
-                let $fromPeg := target[$pegs fromPeg]
-                let $disk := fromPeg<-removeItem()
-                let $toPeg := target[$pegs toPeg]
-                do toPeg<-addItem(disk)
-                let $steps := target[$steps]
-                do steps<-append("Move disk {disk} from {fromPeg} to {toPeg}.")
+                assign $fromPeg := target[$pegs fromPeg]
+                assign $disk := fromPeg<-removeItem()
+                assign $toPeg := target[$pegs toPeg]
+                invoke toPeg<-addItem(disk)
+                assign $steps := target[$steps]
+                invoke steps<-append("Move disk {disk} from {fromPeg} to {toPeg}.")
             }
             $bytecode: '>
                 :3801:2805:d00a:3802:d00a:e003:8001:3801:2805:d00a:3803:d00a
@@ -2371,7 +2415,7 @@ Towers of Hanoi puzzle solver:
                 $result-1
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/sequences/Symbol/v1
+                    $itemType: /bali/strings/Symbol/v1
                 )
             )
             $messages: [
@@ -2380,7 +2424,7 @@ Towers of Hanoi puzzle solver:
                 $removeItem
             ](
                 $type: /bali/collections/Set/v1(
-                    $itemType: /bali/sequences/Symbol/v1
+                    $itemType: /bali/strings/Symbol/v1
                 )
             )
             $addresses: [
@@ -2389,7 +2433,7 @@ Towers of Hanoi puzzle solver:
                 "3.EvaluateStatement": 18
             ](
                 $type: /bali/collections/Catalog/v1(
-                    $keyType: /bali/sequences/Text/v1
+                    $keyType: /bali/strings/Text/v1
                     $valueType: /bali/interfaces/Discrete/v1
                 )
             )
