@@ -1,5 +1,5 @@
 ### Examples
-* [Draft](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/documents/Content.bali)
-* [Document](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/documents/Document.bali)
-* [Certificate](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/documents/Certificate.bali)
-* [Citation](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/documents/Citation.bali)
+* [Content](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/components/Content.bali)
+* [Document](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/components/Document.bali)
+* [Identify](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/components/Identify.bali)
+* [Citation](https://github.com/bali-nebula/go-digital-notary/blob/main/v3/test/components/Citation.bali)
