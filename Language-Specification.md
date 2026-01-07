@@ -39,9 +39,9 @@ document.
 All rule definitions and token regular expressions for the language grammar will
 be shown using Crater Dog Syntax Notation™ (CDSN) in quoted blocks with a
 vertical line to the left of it like this:
->     $Document: Heading? Component
+>     $Document: comment? Component
 >     
->     $Heading: comment     
+>     $Component: Literal Generics? note?
 
 There are three types of definitions to be aware of:
  * `MixedCase` - References a rule definition.
@@ -80,13 +80,11 @@ use this same symbol throughout this document to highlight important notes.
 ## Documents
 Bali is a document-based language. Primitive components and collections of
 components are used to build up a document.
->     $Document: Heading? Component
+>     $Document: comment? Component
 >     
->     $Heading: comment     
+>     $$Component: Literal Generics? note?
 >     
->     $Component: Entity Generics?
->     
->     $Entity:
+>     $Literal:
 >         Element
 >         Sequence
 >         Range
@@ -95,51 +93,73 @@ components are used to build up a document.
 >     
 >     $Generics: "(" Parameter+ ")"
 
-A document consists of an optional heading comment followed by a component.  A
-component is made up of a—potentially parameterized—entity.
-
-### Parameters
-Parameters provide meta-information about an entity.  In other programming
-languages this is often referred to as "parameterized types" or "generics".
->    $Parameter: symbol ":" Constraint
->    
->    $Constraint: Metadata Generics?
->    
->    $Metadata:
->        Element
->        Sequence
->        Range
+A document consists of an optional comment heading followed by a component.  A
+component is made up of a—potentially parameterized—literal value and an
+optional note.
 
 ⚠️  Notice that a sequence of parameters requires at least one parameter.
 
-The following simple example document shows a parameterized elemental entity:
+### Parameters
+Parameters define constraints on the literal value.  In other programming
+languages this is often referred to as "parameterized types" or "generics".
+>     $Parameter: symbol ":" Constraint
+>     
+>     $Constraint: Entity Generics?
+>     
+>     $Entity:
+>         Element
+>         Sequence
+>         Range
+>     
+>     $Generics: "(" Parameter+ ")"
+
+⚠️  Notice that a constraint may also be parameterized.
+
+The following simple examples show parameterized elements:
 ```
 <1962-04-25T06:31>(
     $timezone: "Mountain Standard Time"
 )
+
+[
+    $alpha
+    $beta
+    $gamma
+](
+    $type: /bali/types/collections/Set(
+        $valueType: /bali/types/sequences/Symbol
+    )
+)
 ```
 
-It consists of a moment in time—parameterized by a timezone:
+The first example consists of a moment in time—parameterized by a timezone.
 
-⚠️  The "key" part of a parameter must be a symbol—symbols begin with a "$".  The
-"value" part may be any type of metadata but in this case it is a quote.
+⚠️  The "key" part of a parameter must be a symbol—symbols begin with a "$".
+The "value" part may be any type of entity (element, sequence or range) but
+in this case it is a quote.
 
-Once a document has been created it can then be formatted in a canonical way.
+The second example shows a set collection containing three symbols.  The order
+of the symbols is automatically maintained by the set—in this case
+alphabetically.
+
+A single component may be contained within a document with an optional comment
+heading.  Once a document has been created it can then be formatted in a
+canonical way.
 
 ![Lifecycle](https://raw.githubusercontent.com/wiki/bali-nebula/go-document-notation/docs/images/Lifecycle.jpg)
 
 Documents can be parsed into their corresponding abstract syntax tree (AST) and
-reformatted again with no loss of information (including annotations) in the
+reformatted again with no loss of information (including any annotations) in the
 round-trip lifecycle.
 
 ⚠️  A document may contain any UTF-8 encoded character including emojis.
 
 Here are several more examples of documents with and without parameters and
-annotations:
+comment headings:
 ```
 "Derk Norton"
 
-! An automatic withdrawal.
+!> An automatic withdrawal. <!
 12.95(
     $currency: $USD
 )
@@ -156,37 +176,12 @@ annotations:
     $borough: "Greenwich"
 )
 
-! The range of ordinal numbers.
+!> The range of ordinal numbers. <!
 [1..∞)
 ```
 
 Each parameter is listed on a separate line.  At least one parameter is required
 for a parameterized component.
-
-Here are some example parameterizations:
-```
-(
-    $units: $meters
-)
-
-(
-    $type: /bali/types/collections/Set/v1(
-        $ValueType: /bali/types/elements/Symbol/v1
-    )
-)
-
-(
-    $type: /starbucks/types/Transaction/v2.3
-    $tag: #HSPJ9GJ347D6D294YS0R6TQW33GDCSRS
-    $version: v1
-    $permissions: /bali/permissions/public/v1
-    $previous: none
-)
-```
-
-⚠️  Notice that in the second example above, the set type is also parameterized
-with its value type.  This is fine since the constraint part of a parameter also
-allows for parameterization.
 
 ## Elements
 An element is a primitive type that is both atomic and immutable.
@@ -871,7 +866,10 @@ v3.16.5
 A range is an implicit sequence of primitive values designated by specifying the
 first and last values (i.e. the endpoints) in the range.  If the values in a
 range are discrete values then the range can be iterated over.
->     $Range: Left Primitive ".." Primitive Right
+>     $Range: Left Primitive? ".." Primitive? Right
+
+The primitive value endpoints are optional in a range.  If an endpoint is not
+specified the range goes indefinitely in that direction.
 
 ### Brackets
 ⚠️  Each range is delimited by square or round brackets.  The type of bracket on
@@ -911,7 +909,9 @@ project located [here](https://github.com/craterdog/go-essential-composites/wiki
 
 Here are a some examples of ranges:
 ```
-[1..100]      ! All ordinal numbers in the range 1 to 100.
+[1..)         ! All ordinal numbers.
+
+(..0)         ! All negative integers.
 
 ['a'..'z']    ! All ASCII lowercase glyphs.
 
@@ -928,15 +928,23 @@ Here are a some examples of ranges:
 
 ## Collections
 A collection is a composite type that is made up of a mutable sequence of
-subcomponents that may be iterated over.  Each subcomponent is also a component.
-This recursive nature of documents is what gives the Bali language its
-descriptive power.
+components that may be iterated over.  This recursive nature of documents is
+what gives the Bali language its descriptive power.
 >     $Collection:
+>         Empty
 >         Items
 >         Attributes
+>     
+>     $Empty: "[" ":"? "]"
 
-Collections are delimited by brackets and each subcomponent is listed on a
-separate line.  A subcomponents may include a trailing note.
+Collections are delimited by brackets and each component contained in a
+collection is listed on a separate line.  An empty collection may be either
+an empty collection of items or an empty collection of attributes:
+```
+[ ]  ! An empty collection of items.
+
+[:]  ! An empty collection of attributes.
+```
 
 ⚠️  As with ranges, each collection is represented by a Go class in the
 abstract syntax tree (AST).  Nevertheless, each collection maps directly to a
@@ -944,18 +952,15 @@ corresponding collection in the `go-essential-composites` github
 project located [here](https://github.com/craterdog/go-essential-composites/wiki).
 
 ### Items
-A collection of items is a sequence of possibly annotated content.  As with all
-collection types the items can be iterated over.
->     $Items: "[" Content* "]"
->     
->     $Content: Component note?
+A collection of items is a sequence of components.  As with all collection types
+the items can be iterated over.
+>     $Items: "[" Component+ "]"
 
-Each composite is simply a component with an optional note appended.
+⚠️  Notice that a collection of items requires at least one item to distiguish it
+from an empty collection.
 
-Here are a few examples of items in a collections:
+Here is an example of items in a collections:
 ```
-["foo" "bar" "baz"]  ! An inline item collection.
-
 [
     $red
     $orange
@@ -964,9 +969,7 @@ Here are a few examples of items in a collections:
     $blue
     $indigo  ! The forgotten color.
     $violet
-]  ! This is a multiline collection of items.
-
-[ ]  ! This is an empty collection of items.
+]  ! A collection of symbols.
 ```
 
 The examples demonstrate trailing notes on both an individual item and at the
@@ -977,55 +980,49 @@ A collection of attributes is a sequence of key-value associations.  Like all
 collections the attributes in an attribute collection can be iterated over.
 >     $Attributes: "[" Association+ "]"
 >     
->     $Association: Primitive ":" Content
+>     $Association: Primitive ":" Component
 >     
 >     $Primitive:
 >         Element
 >         Sequence
 
-An association maintains a binding between an immutable primitive key and
-mutable, possibly annotated content.
+An association maintains a binding between an immutable primitive key and a
+mutable component.
 
-⚠️  Notice that a collection of attributes requires at least one key-value
-association.
+⚠️  Again, a collection of attributes requires at least one key-value
+association to distinguish it from an empty collection.
 
 Here are a few examples of attribute collections:
 ```
-[$foo: 1 $bar: 2]  ! This is an inline attribute collection.
+[
+    $foo: 1
+    $bar: 2
+]
 
 [
     "pi": ~π
     "phi": φ  ! The golden mean.
     "e": e
-    "ordinals": [0..)
-]  ! This is a multiline collection of attributes.
+    "ordinals": [1..)
+]
 ```
 
-Again both types of trailing notes are demonstrated.
-
-There are five common types of collections of subcomponents:
+There are five common types of collections of components:
  * catalogs that maintain a sortable sequence of key-value pair attributes;
  * lists that maintain a sortable sequence of items;
- * queues that maintain a shared first-in-first-out (FIFO) sequence of items;
  * sets that maintain an ordered sequence of unique items;
- * stacks that maintain a last-in-first-out (LIFO) sequence of items.
+ * stacks that maintain a last-in-first-out (LIFO) sequence of items;
+ * and queues that maintain a shared first-in-first-out (FIFO) sequence of items.
 
 ⚠️  Similar to the range type, the collection type is represented by a Go class
 in the abstract syntax tree (AST).  And again, each collection type maps
-directly to a corresponding collection type in the `go-bali-documents` github
-project located [here](https://github.com/bali-nebula/go-bali-documents/wiki).
+directly to a corresponding collection type in the `go-essential-composites` github
+project located [here](https://github.com/bali-nebula/go-essential-composites/wiki).
 
 ## Procedures
 A procedure is a composite type that is made up of a mutable sequence of
-lines that may be iterated over.
->     $Procedure: "{" Line* "}"
->     
->     $Line:
->         Annotation
->         Statement
-
-A line is either an annotation describing the next line or an executable
-statement.
+executable statements that may be iterated over.
+>     $Procedure: "{" Statement* "}"
 
 Here are a few simple examples of procedures:
 ```
@@ -1038,17 +1035,16 @@ Here are a few simple examples of procedures:
 }
 ```
 
+⚠️  Notice that a statement may contain nested procedures which is typical of
+control related statements.
+
 ### Annotations
-An annotation is either a single line note or a multiline comment that adds
-freeform context to a procedure.
->     $Annotation:
->         note
->         comment
->     
+An annotation is either a trailing note or a possibly multiline comment that
+adds free-form context to a document or statement in a procedure.
 >     $note: "! " ~[CONTROL]*
 >     
->     $comment: "!>" EOL (ANY | EOL)+ EOL SPACE* "<!"
->
+>     $comment: "!>" (ANY | EOL)+ SPACE* "<!"  ! Chooses the shortest match.
+>     
 
 ⚠️  Note that unlike in most programming languages, annotations in the Bali
 language are **not** ignored by the parser and are included in the abstract
@@ -1058,6 +1054,8 @@ Here are a couple more examples of annotations:
 ```
 ! This is a note.  It only takes up a single line.
 
+!> This is a singleline comment. <!
+
 !>
     This is a multiline
     comment containing a
@@ -1066,25 +1064,28 @@ Here are a couple more examples of annotations:
 <!
 ```
 
-⚠️  The text for a comment is indented to make it easier to spot between the two
-delimiters.
+⚠️  The text for a multiline comment is indented to make it easier to spot
+between the two delimiters.
 
 ### Statements
 Every statement consists of a main clause that defines the primary action to be
 performed plus an optional (exception handling) on clause that attempts to
 handle any exceptions that are thrown while executing the main clause.
->     $Statement: MainClause OnClause?
+>     $Statement: comment? MainClause OnClause?
 >     
 >     $OnClause: "on" symbol MatchingClause+
 >     
 >     $MatchingClause: "matching" Expression "do" Procedure
 
-Each statement describes an action to be performed by the Bali Virtual Machine™
-(BVM), possibly conditionally.
+A statement may be preceded by a comment describing what the statement, or
+next set of statements, does.
 
-An on clause provides at least one template expression to compare the with the
-cause of the exception assigned to the symbol and an associated procedure to be
-executed if the pattern matches.
+The main clause of a statement describes the action to be performed by the
+Bali Virtual Machine™ (BVM), possibly conditionally.
+
+An optional on clause provides at least one template expression to compare
+with the cause of the exception assigned to the symbol and an associated
+procedure to be executed if the template pattern matches.
 
 ⚠️  The on clause template expression may specify only some attributes of the
 exception to be matched.  This provides a lot of flexibility when grouping
@@ -1700,13 +1701,14 @@ indexed item or attribute within a collection component.
 >     
 >     $Index:
 >         Value
->         Primitive
+>         Entity
 >     
 >     $Value: identifier
 >     
->     $Primitive:
+>     $Entity:
 >         Element
 >         Sequence
+>         Range
 
 ⚠️  A sequence of index expressions is used to identify the location of a
 subcomponent within the composite component. The sequence of indices must
@@ -1874,13 +1876,14 @@ supported by the BVM.
 >     
 >     $Argument:
 >         Value
->         Primitive
+>         Entity
 >     
 >     $Value: identifier
 >     
->     $Primitive:
+>     $Entity:
 >         Element
 >         Sequence
+>         Range
 
 Here are a few examples of function expressions:
 ```
@@ -1904,13 +1907,14 @@ defined in the class of the specified instance variable.
 >     
 >     $Argument:
 >         Value
->         Primitive
+>         Entity
 >     
 >     $Value: identifier
 >     
 >     $Primitive:
 >         Element
 >         Sequence
+>         Range
 
 ⚠️  Notice that the procedure may be invoked synchronously ("<-") or
 asynchronously ("<~").
