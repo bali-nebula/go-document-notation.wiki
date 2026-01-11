@@ -41,7 +41,7 @@ be shown using Crater Dog Syntax Notation™ (CDSN) in quoted blocks with a
 vertical line to the left of it like this:
 >     $Document: comment? Component
 >     
->     $Component: Literal Generics? note?
+>     $Component: Literal Parameters? note?
 
 There are three types of definitions to be aware of:
  * `MixedCase` - References a rule definition.
@@ -78,11 +78,11 @@ the ⚠️  symbol to grab your attention.  And speaking of attention grabbing, 
 use this same symbol throughout this document to highlight important notes.
 
 ## Documents
-Bali is a document-based language. Primitive components and collections of
-components are used to build up a document.
+Bali is a document-based language. A document is primarily made up of a
+component and any subcomponents it contains.
 >     $Document: comment? Component
 >     
->     $$Component: Literal Generics? note?
+>     $Component: Literal Parameters? note?
 >     
 >     $Literal:
 >         Element
@@ -91,29 +91,21 @@ components are used to build up a document.
 >         Collection
 >         Procedure
 >     
->     $Generics: "(" Parameter+ ")"
+>     $Parameters: "(" Constraint+ ")"
+>     
+>     $Constraint: symbol ":" Component
 
 A document consists of an optional comment heading followed by a component.  A
 component is made up of a—potentially parameterized—literal value and an
 optional note.
 
-⚠️  Notice that a sequence of parameters requires at least one parameter.
-
 ### Parameters
 Parameters define constraints on the literal value.  In other programming
 languages this is often referred to as "parameterized types" or "generics".
->     $Parameter: symbol ":" Constraint
->     
->     $Constraint: Entity Generics?
->     
->     $Entity:
->         Element
->         Sequence
->         Range
->     
->     $Generics: "(" Parameter+ ")"
 
-⚠️  Notice that a constraint may also be parameterized.
+⚠️  Notice that a sequence of parameters requires at least one constraint to be
+defined.  Notice that since constraints contain components they may also be
+parameterized.
 
 The following simple examples show parameterized elements:
 ```
@@ -135,8 +127,7 @@ The following simple examples show parameterized elements:
 The first example consists of a moment in time—parameterized by a timezone.
 
 ⚠️  The "key" part of a parameter must be a symbol—symbols begin with a "$".
-The "value" part may be any type of entity (element, sequence or range) but
-in this case it is a quote.
+The "value" part may be any type of component but in this case it is a quote.
 
 The second example shows a set collection containing three symbols.  The order
 of the symbols is automatically maintained by the set—in this case
@@ -184,7 +175,7 @@ Each parameter is listed on a separate line.  At least one parameter is required
 for a parameterized component.
 
 ## Elements
-An element is a primitive type that is both atomic and immutable.
+An element is a literal type that is both atomic and immutable.
 >     $Element:
 >         angle
 >         boolean
@@ -338,13 +329,13 @@ appropriate parameterized location information.
 >     
 >     $MONTH: ('0' ['1'..'9']) | ('1' ['0'..'2'])
 >     
->     $DAY: (['0'..'2'] ['1'..'9']) | ('3' ['0'..'1'])
+>     $DAY: ('0' ['1'..'9']) | (['1'..'2'] ['0'..'9']) | ('3' ['0'..'1'])
 >     
 >     $HOUR: (['0'..'1'] ['0'..'9']) | ('2' ['0'..'3'])
 >     
 >     $MINUTE: ['0'..'5'] ['0'..'9']
 >     
->     $SECOND: (['0'..'5'] ['0'..'9']) | ('6' ['0'..'1'])
+>     $SECOND: (['0'..'5'] ['0'..'9']) | ('6' ['0'..'1'])  ! Handles leap-seconds.
 >     
 >     $FRACTION: '.' BASE10+
 >     
@@ -595,7 +586,7 @@ Here are a few examples of resources:
 ```
 
 ## Sequences
-A sequence is a primitive string type that is immutable and is made up of
+A sequence is a literal string type that is immutable and is made up of
 more basic values that may be iterated over.
 >     Sequence:
 >         binary
@@ -791,7 +782,7 @@ Here are a few examples of quote sequences:
 ### Symbols
 A symbol string is a token expression that represents the name of a local
 value.  The value associated with the symbol may be a variable, attribute,
-parameter or even a procedure.
+constraint or even a procedure.
 >     $symbol: '$' identifier
 >     
 >     $identifier: LETTER (LETTER | DIGIT | '-')*
@@ -802,7 +793,7 @@ To refer to the value of the symbol rather than the symbol itself, simply use
 the identifier part of the symbol without the "$" prefix.
 
 A symbol is specified when a component value is being assigned to it, either
-in a `let` clause or in an explicit attribute or parameter declaration. The
+in a `let` clause or in an explicit attribute or constraint declaration. The
 identifier for the symbol is then used when accessing the component value
 associated with it.
 
@@ -867,9 +858,21 @@ A range is an implicit sequence of primitive values designated by specifying the
 first and last values (i.e. the endpoints) in the range.  If the values in a
 range are discrete values then the range can be iterated over.
 >     $Range: Left Primitive? ".." Primitive? Right
+>     
+>     $Primitive:
+>         Element
+>         Sequence
 
-The primitive value endpoints are optional in a range.  If an endpoint is not
-specified the range goes indefinitely in that direction.
+### Primitives
+There are three possible types of ranges made up of primitive values:
+ * intervals contain a finite number of discrete elements;
+ * spectrums contain an infinite number of discrete sequences;
+ * and continuums contain an infinite number of continuous elements.
+
+The primitive value endpoints in a range are optional.  If an endpoint is not
+specified the range goes indefinitely in that direction.  The endpoints are
+ordered such that the first value must come before the last value in their
+natural ordering.
 
 ### Brackets
 ⚠️  Each range is delimited by square or round brackets.  The type of bracket on
@@ -888,19 +891,6 @@ The square and round brackets indicate inclusiveness as follows:
  * `[a..b)` - Only the left endpoint is included.
  * `(a..b]` - Only the right endpoint is included.
  * `[a..b]` - Both endpoints are included.
-
-### Primitives
-The primitive endpoint values are either elements or sequences.  The endpoints
-are ordered such that the first value must come before the last value in their
-natural ordering.
->     $Primitive:
->         Element
->         Sequence
-
-There are three types of ranges of primitive values:
- * intervals containing a finite number of discrete elements;
- * spectrums containing an infinite number of discrete sequences;
- * and continuums containing an infinite number of continuous elements.
 
 ⚠️  Unlike primitive types like elements and sequences, a range is represented
 by a Go class in the abstract syntax tree (AST).  Nevertheless, each range
@@ -1366,7 +1356,7 @@ variable or subcomponent of a composite component in various ways.
 >     
 >     $Variable: symbol
 
-Each assignment operator has different semantics associated with it based on the
+Each assignment operation has different semantics associated with it based on the
 leading character:
  * `?=` The recipient is assigned the value of the expression if it doesn't already have a value.
  * `:=` The recipient is assigned the value of the expression.
@@ -1379,7 +1369,7 @@ leading character:
 
 The semantics of the characters preceding the equals sign are, in general,
 consistent throughout Bali, A colon is always used for assignment, and the
-arithmetic operators are always used for arithmetic.
+arithmetic operations are always used for arithmetic.
 
 An example of each type of assignment follows:
 ```
@@ -1701,14 +1691,13 @@ indexed item or attribute within a collection component.
 >     
 >     $Index:
 >         Value
->         Entity
+>         Primitive
 >     
 >     $Value: identifier
 >     
->     $Entity:
+>     $Primitive:
 >         Element
 >         Sequence
->         Range
 
 ⚠️  A sequence of index expressions is used to identify the location of a
 subcomponent within the composite component. The sequence of indices must
@@ -1799,7 +1788,7 @@ Here are a few examples of referent expressions:
 
 ### Complements
 The logical complement of an expression is supported using the complement
-operator.
+operation.
 >     $Complement: "not" Logical
 >     
 >     $Logical:
@@ -1821,10 +1810,10 @@ not aBoolean
 not aProbability
 ```
 
-⚠️  Notice that the complement operator also works on probabilities.
+⚠️  Notice that the complement operation also works on probabilities.
 
 ### Inversions
-The Bali language provides three different mathematical inversion operators.
+The Bali language provides three different mathematical inversion operations.
 >     $Inversion: Inverse Numerical
 >     
 >     $Inverse:
@@ -1876,14 +1865,7 @@ supported by the BVM.
 >     
 >     $Argument:
 >         Value
->         Entity
->     
->     $Value: identifier
->     
->     $Entity:
->         Element
->         Sequence
->         Range
+>         Component
 
 Here are a few examples of function expressions:
 ```
@@ -1899,22 +1881,15 @@ setAttribute(collection, key, value)
 ### Methods
 A method expression invokes the procedure associated with the specified method
 defined in the class of the specified instance variable.
->     $Method: identifier Invoke identifier "(" Argument* ")"
+>     $Method: identifier Invocation identifier "(" Argument* ")"
 >     
->     $Invoke:
+>     $Invocation:
 >         "<-"  ! The method is invoked synchronously.
 >         "<~"  ! The method is invoked asynchronously.
 >     
 >     $Argument:
 >         Value
->         Entity
->     
->     $Value: identifier
->     
->     $Primitive:
->         Element
->         Sequence
->         Range
+>         Component
 
 ⚠️  Notice that the procedure may be invoked synchronously ("<-") or
 asynchronously ("<~").
@@ -1943,9 +1918,9 @@ Now we will cover the various types of predicate operations that can be
 performed on the subject of an expression.
 >     $Expression: Subject Predicate*
 >     
->     $Predicate: Operator Expression
+>     $Predicate: Operation Expression
 >     
->     $Operator:
+>     $Operation:
 >         Comparison
 >         Logical
 >         Arithmetic
@@ -1955,7 +1930,7 @@ performed on the subject of an expression.
 of the evaluated subject.
 
 ### Comparison
-There are several ways to compare two expressions using a comparison operator.
+There are several ways to compare two expressions using a comparison operation.
 >     $Comparison:
 >         "<"
 >         "="
@@ -1963,7 +1938,7 @@ There are several ways to compare two expressions using a comparison operator.
 >         "is"
 >         "matches"
 
-Here are a few examples of the use of comparison operators:
+Here are a few examples of the use of comparison operations:
 ```
 n < 0
 
@@ -1977,26 +1952,26 @@ string matches pattern
 ```
 
 ### Logical
-The standard logic operations are supported using boolean operators.
+The standard logic operations are supported using boolean operations.
 >     $Logical:
 >         "and"
 >         "san"
 >         "ior"  ! Inclusive OR
 >         "xor"  ! Exclusive OR
 
-Here are a few examples of the use of logical operators that show how
-the definitions of each operator are related:
+Here are a few examples of the use of logical operations that show how
+the definitions of each operation are related:
 ```
 (a san b) = (a and not b)
 
 (a xor b) = (a san b) ior (b san a)
 ```
 
-⚠️  The addition of the "san" operator makes the construction of the full 16
+⚠️  The addition of the "san" operation makes the construction of the full 16
 [truth functions](https://en.wikipedia.org/wiki/Truth_function#Table_of_binary_truth_functions) easier to implement.
 
 ### Arithmetic
-Numerical components can be manipulated using arithmetic operators.
+Numerical components can be manipulated using arithmetic operations.
 >     $Arithmetic:
 >         "+"
 >         "-"
@@ -2005,7 +1980,7 @@ Numerical components can be manipulated using arithmetic operators.
 >         "%"  ! Remainder
 >         "^"  ! Power
 
-Here are a few examples of the use of arithmetic operators:
+Here are a few examples of the use of arithmetic operations:
 ```
 n + 1
 
@@ -2024,11 +1999,11 @@ value % base
 
 ### Lexical
 Sequential components can be chained together to form longer sequences using a
-lexical operator.
+lexical operation.
 >     $Lexical:
 >         "&"  ! Concatenation
 
-Here are a few examples of the use of lexical operators:
+Here are a few examples of the use of lexical operations:
 ```
 firstName & lastName
 
