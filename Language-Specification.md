@@ -870,9 +870,10 @@ There are three possible types of ranges made up of primitive values:
  * and continuums contain an infinite number of continuous elements.
 
 The primitive value endpoints in a range are optional.  If an endpoint is not
-specified the range goes indefinitely in that direction.  The endpoints are
-ordered such that the first value must come before the last value in their
-natural ordering.
+specified the range goes indefinitely in that direction.  However, at least one
+endpoint value must be specified to determine the type of values in the range.
+The endpoints are ordered such that the first value must come before the last
+value in their natural ordering.
 
 ### Brackets
 ⚠️  Each range is delimited by square or round brackets.  The type of bracket on
@@ -899,9 +900,9 @@ project located [here](https://github.com/craterdog/go-essential-composites/wiki
 
 Here are a some examples of ranges:
 ```
-[1..)         ! All ordinal numbers.
+[1..]         ! All ordinal integers.
 
-(..0)         ! All negative integers.
+(..0)         ! All negative real numbers.
 
 ['a'..'z']    ! All ASCII lowercase glyphs.
 
@@ -915,6 +916,10 @@ Here are a some examples of ranges:
 
 (-∞..+∞)      ! All real numbers.
 ```
+
+⚠️  Notice that square brackets may be used for unspecified integer endpoints
+since there is a maximum range of integers representable by a computer.  But
+unspecified real number endpoints must be round brackets to specify -∞ or +∞.
 
 ## Collections
 A collection is a composite type that is made up of a mutable sequence of
