@@ -1656,10 +1656,10 @@ frequently referenced in the preceding sections.
 An expression is a fundamental building block for many types of statements.
 Each expression returns a value at run-time usually after completing some simple
 processing to determine the value.
->     $Expression: Subject Predicate*
+>     $Expression: Subject Predicate?
 
-An expression consists of a subject that is operated on by zero or more
-predicates.
+An expression consists of a subject that is operated on by an optional
+predicate.
 
 ### Recursion
 As will be seen in subsequent sections of this document, both subjects and
@@ -1676,9 +1676,7 @@ predicates that can operate on them.
 >         Component
 >         Subcomponent
 >         Precedence
->         Referent
->         Complement
->         Inversion
+>         Refinement
 >         Magnitude
 >         Function
 >         Method
@@ -1769,82 +1767,42 @@ x * (y + z)
 z ^ (n + 1)
 ```
 
-### Referents
-When the result of an expression references something else—the referent, it
-can be dereferenced by prepending an "@" character to the expression.
->     $Referent: "@" Reference
+### Refinements
+The subject of an expression can be refined by applying a modifier to it.  The
+modifier performs a unary operation on the subject.
+>     $Refinement: Modifier Subject
 >     
->     $Reference:
->         Component
->         Subcomponent
->         Referent
->         Function
->         Method
->         Value
+>     $Modifier:
+>         "@"    ! Dereferenced Value
+>         "not"  ! Logical Complement
+>         "-"    ! Arithmetic Inverse
+>         "/"    ! Multiplicative Inverse
+>         "*"    ! Complex Conjugate
 
-Here are a few examples of referent expressions:
+⚠️  The modifiers shown above are in their order of precedence.
+
+Here are a few examples of refinement expressions:
 ```
 @nextSymbol
 
 @<https://google.com>
 
-@/bali/types/elements/Number/v1
-```
+@/bali/types/elements/Number/v3
 
-### Complements
-The logical complement of an expression is supported using the complement
-operation.
->     $Complement: "not" Logical
->     
->     $Logical:
->         Component
->         Subcomponent
->         Precedence
->         Referent
->         Complement
->         Function
->         Method
->         Value
-
-Here are a few examples of complement expressions:
-```
 not true
 
 not aBoolean
 
-not aProbability
-```
+not aProbability  ! This results in 1 - aProbability
 
-⚠️  Notice that the complement operation also works on probabilities.
-
-### Inversions
-The Bali language provides three different mathematical inversion operations.
->     $Inversion: Inverse Numerical
->     
->     $Inverse:
->         "-"
->         "/"
->         "*"
->     
->     $Numerical:
->         Component
->         Subcomponent
->         Precedence
->         Referent
->         Inversion
->         Magnitude
->         Function
->         Method
->         Value
-
-Here are a few examples of inversion expressions:
-```
 -x
 
 /50%     ! This results in 200%
 
 *(3+4i)  ! This results in 3-4i
 ```
+
+⚠️  Notice that the logical complement modifier also works on probabilities.
 
 ### Magnitudes
 The mathematical norm of a complex number is often known as its magnitude.  But
@@ -1921,72 +1879,38 @@ invoke queue<~close()  ! The queue is closed asynchronously.
 ## Predicates
 Now we will cover the various types of predicate operations that can be
 performed on the subject of an expression.
->     $Expression: Subject Predicate*
+>     $Expression: Subject Predicate?
 >     
 >     $Predicate: Operation Expression
 >     
 >     $Operation:
->         Comparison
->         Logical
->         Arithmetic
->         Lexical
+>         "&"        ! Lexical Concatenation
+>         "+"        ! Arithmetic Addition
+>         "-"        ! Arithmetic Subtraction
+>         "*"        ! Arithmetic Multiplication
+>         "/"        ! Arithmetic Division
+>         "%"        ! Arithmetic Remainder
+>         "^"        ! Arithmetic Exponential
+>         "<"        ! Comparison Less Than
+>         "="        ! Comparison Equal To
+>         ">"        ! Comparison More Than
+>         "is"       ! Comparison Same Component
+>         "matches"  ! Comparison Matches Pattern
+>         "and"      ! Logical AND
+>         "san"      ! Logical AND NOT
+>         "ior"      ! Logical Inclusive OR
+>         "xor"      ! Logical Exclusive OR
 
-⚠️  Note that an expression may have no predicate at all and is only the result
-of the evaluated subject.
+⚠️  The operations shown above are in their order of precedence.
 
-### Comparison
-There are several ways to compare two expressions using a comparison operation.
->     $Comparison:
->         "<"
->         "="
->         ">"
->         "is"
->         "matches"
-
-Here are a few examples of the use of comparison operations:
+Here are a few examples of the use of predicate operations:
 ```
-n < 0
+firstName & lastName
 
-size = 0
+[1, 2, 3] & [4, 5, 6]
 
-angle > ~π
+existingCustomers & newCustomers
 
-@thisName is @thatName  ! The two names reference the same component.
-
-string matches pattern
-```
-
-### Logical
-The standard logic operations are supported using boolean operations.
->     $Logical:
->         "and"
->         "san"
->         "ior"  ! Inclusive OR
->         "xor"  ! Exclusive OR
-
-Here are a few examples of the use of logical operations that show how
-the definitions of each operation are related:
-```
-(a san b) = (a and not b)
-
-(a xor b) = (a san b) ior (b san a)
-```
-
-⚠️  The addition of the "san" operation makes the construction of the full 16
-[truth functions](https://en.wikipedia.org/wiki/Truth_function#Table_of_binary_truth_functions) easier to implement.
-
-### Arithmetic
-Numerical components can be manipulated using arithmetic operations.
->     $Arithmetic:
->         "+"
->         "-"
->         "*"
->         "/"
->         "%"  ! Remainder
->         "^"  ! Power
-
-Here are a few examples of the use of arithmetic operations:
-```
 n + 1
 
 1 - x
@@ -2000,22 +1924,24 @@ opposite / adjacent
 value % base
 
 2 ^ (n - 1)
+
+n < 0
+
+size = 0
+
+angle > ~π
+
+@thisName is @thatName  ! The two names reference the same component.
+
+quote matches pattern
+
+(a san b) = (a and not b)
+
+(a xor b) = (a san b) ior (b san a)
 ```
 
-### Lexical
-Sequential components can be chained together to form longer sequences using a
-lexical operation.
->     $Lexical:
->         "&"  ! Concatenation
-
-Here are a few examples of the use of lexical operations:
-```
-firstName & lastName
-
-[1, 2, 3] & [4, 5, 6]
-
-existingCustomers & newCustomers
-```
+⚠️  The addition of the "san" operation makes the construction of the full 16
+[truth functions](https://en.wikipedia.org/wiki/Truth_function#Table_of_binary_truth_functions) easier to implement.
 
 And that wraps up our discussion of all the language concept defined within the
 Bali Document Language™.
