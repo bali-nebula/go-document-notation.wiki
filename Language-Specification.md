@@ -674,17 +674,11 @@ Here a few examples of bytecode sequences:
 ```
 
 ### Names
-A name string is a token expression that represents a sequence of folders
+A name string is a token expression that represents the path of a component
 in a hierarchical name space.
->     $name: ('/' FOLDER)+
+>     $name: ('/' (LETTER | DIGIT) (('-' | '.')? (LETTER | DIGIT))*)+
 >     
->     $FOLDER: ALPHANUMERIC (('-' | '.')? ALPHANUMERIC)+
->     
->     $ALPHANUMERIC: ALPHA | BASE10
->     
->     $ALPHA: ['A'..'Z' 'a'..'z']
->     
->     $BASE10: ['0'..'9']
+>     $LETTER: LOWER | UPPER
 
 The folders in a name are separated by a "/" character.
 
@@ -785,7 +779,7 @@ value.  The value associated with the symbol may be a variable, attribute,
 constraint or even a procedure.
 >     $symbol: '$' identifier
 >     
->     $identifier: LETTER (LETTER | DIGIT | '-')*
+>     $identifier: LETTER ('-'? (LETTER | DIGIT))*
 >     
 >     $LETTER: LOWER | UPPER
 
